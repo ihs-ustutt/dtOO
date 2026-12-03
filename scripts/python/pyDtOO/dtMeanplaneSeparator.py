@@ -2,7 +2,9 @@ import logging
 
 import numpy as np
 from fluidfoam.readof import OpenFoamFile
+import foamlib
 import os
+import re
 
 class dtMeanplaneSeparator():
     """Find Averaging Band Position
@@ -27,7 +29,7 @@ class dtMeanplaneSeparator():
     --------
 
     """
-    def __init__(self, case):
+    def __init__(self, case, debug):
         
         self.case_ = case
 
@@ -37,6 +39,123 @@ class dtMeanplaneSeparator():
         self.point_file = OpenFoamFile(path=mesh_path, name="points")
         self.face_file = OpenFoamFile(path=mesh_path, name="faces")
         self.boundary_file = OpenFoamFile(path=mesh_path, name="boundary")
+        
+        # OpenFoam Case in foamlib
+        self.fc_ = foamlib.FoamCase(self.case_)
+        
+        self.debug_ = debug
+
+    def defineManualMixingplane(
+            self,
+            regionName = "ru_mesh",
+            planes = None,
+            planesBl = None,
+            stackAxis = "R",
+        ):
+        """Edit boundary file to contain manual mixing planes
+
+        Parameters
+        ----------
+        regionName : str
+          Name of the mesh region
+        planes : int
+          Number of total meanplanes
+        planesBl : int
+          Number of boundary layer planes
+        stackAxis : str
+          Stack axis ("Z" or "R")
+        debug : bool
+          Debug flag
+
+        Returns
+        -------
+
+        """
+        
+        # caluclate plane position array
+        sep = self.getSeparator(
+            regionName, planes, planesBl, stackAxis
+        )
+
+        # Load constant/polyMesh/boundary
+        boundary = self.fc_.file("constant/polyMesh/boundary")
+
+        patch_name = regionName + "_outlet"
+
+        # Read file contents
+        with open(boundary.path, "r") as f:
+            content = f.read()
+        
+        # Build ribbonPatch entry
+        ribbon_patch = (
+            "        ribbonPatch\n"
+            "        {\n"
+            "            division    manual;\n"
+            f"            stackAxis  {stackAxis};\n"
+            "            distances  (" + " ".join(map(str, sep.tolist())) + ");\n"
+            "        }"
+        )
+
+        # Find the beginning of the outlet patch
+        start = content.find(patch_name)
+
+        if start == -1:
+            raise ValueError(f"Patch '{patch_name}' not found")
+
+        # Find opening brace
+        brace_start = content.find("{", start)
+
+        # Find matching closing brace
+        depth = 0
+        brace_end = None
+
+        for i in range(brace_start, len(content)):
+            if content[i] == "{":
+                depth += 1
+            elif content[i] == "}":
+                depth -= 1
+
+                if depth == 0:
+                    brace_end = i
+                    break
+
+        if brace_end is None:
+            raise ValueError(f"Could not find closing brace for '{patch_name}'")
+
+        # Extract patch contents
+        patch_content = content[brace_start + 1:brace_end]
+     
+        # Remove existing sep entry (parenthesized list)
+        patch_content = re.sub(
+            r"\bsep\s*\([^;]*?\)\s*;",
+            "",
+            patch_content,
+            flags=re.DOTALL
+        )
+        
+        # Remove existing ribbonPatch block
+        patch_content = re.sub(
+            r'ribbonPatch\s*\{[^{}]*\}',
+            "",
+            patch_content,
+            flags=re.DOTALL
+        )
+        # Insert new ribbonPatch entry
+        patch_content = patch_content.rstrip() + "\n" + ribbon_patch + "\n"
+
+        # Replace original patch contents
+        content = (
+            content[:brace_start + 1]
+            + patch_content
+            + "\n    "
+            + content[brace_end:]
+        )
+        
+        # Write updated file
+        with open(boundary.path, "w") as f:
+            f.write(content)
+        
+        return
 
 
     def getSeparator(
@@ -44,8 +163,7 @@ class dtMeanplaneSeparator():
             regionName = "ru_mesh",
             planes = None,
             planesBl = None,
-            stackAxis = "Z",
-            debug = False
+            stackAxis = "R",
         ):
         """Find the band coordinates
 
@@ -126,7 +244,7 @@ class dtMeanplaneSeparator():
             ), axis=0)
         
         # create a .vtk file with the plane coordiantes
-        if debug == True:
+        if self.debug_ == True:
 
             # Number of points
             n = len(verticeCoordsRZ)
@@ -162,7 +280,7 @@ class dtMeanplaneSeparator():
         
         # return radial or axial coordinates depending on stack axis
         sep = verticeCoordsRZ[:,ax]
-        #sep = sep[1:-1]
+        #self.sep_ = self.sep_[1:-1]
 
         return sep
 
@@ -195,4 +313,4 @@ class dtMeanplaneSeparator():
             vertexIDs.update(faceVertices)
 
         return vertexIDs
-
+    

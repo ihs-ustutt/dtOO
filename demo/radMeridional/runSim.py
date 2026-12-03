@@ -32,122 +32,23 @@ fc = foamlib.FoamCase( _case )
 if True:
 #if False:
     
-    # Load constant/polyMesh/boundary
-    boundary = fc.file("constant/polyMesh/boundary")
-
     # Create an object of the separator calculation
-    mp = dtMeanplaneSeparator(_case)
+    mp = dtMeanplaneSeparator(
+        case = _case,
+        debug = True
+    )
 
     for reg in [
         ("gv_mesh", "Z"),
         ("ru_mesh", "R")
     ]:
         # Get separators for mixing plane averaging
-        sep = mp.getSeparator(
+        mp.defineManualMixingplane(
             regionName=reg[0],
             planes=40,
             planesBl=15,
             stackAxis=reg[1],
-            debug=True
         )
-
-        patch_name = reg[0] + "_outlet"
-
-        # Read file contents
-        with open(boundary.path, "r") as f:
-            content = f.read()
-        
-        # Build ribbonPatch entry
-        ribbon_patch = (
-            "        ribbonPatch\n"
-            "        {\n"
-            "            division    manual;\n"
-            f"            stackAxis  {reg[1]};\n"
-            "            distances  (" + " ".join(map(str, sep.tolist())) + ");\n"
-            "        }"
-        )
-
-        ## Match the outlet patch block
-        #pattern = (
-        #    rf"({re.escape(patch_name)}\s*\{{)"
-        #    rf"(.*?)"
-        #    rf"(\n\s*\}})"
-        #)
-        #match = re.search(pattern, content, flags=re.DOTALL)
-
-        #if not match:
-        #    raise ValueError(f"Patch '{patch_name}' not found in boundary file")
-
-        #patch_content = match.group(2)
-
-        # Find the beginning of the outlet patch
-        start = content.find(patch_name)
-
-        if start == -1:
-            raise ValueError(f"Patch '{patch_name}' not found")
-
-        # Find opening brace
-        brace_start = content.find("{", start)
-
-        # Find matching closing brace
-        depth = 0
-        brace_end = None
-
-        for i in range(brace_start, len(content)):
-            if content[i] == "{":
-                depth += 1
-            elif content[i] == "}":
-                depth -= 1
-
-                if depth == 0:
-                    brace_end = i
-                    break
-
-        if brace_end is None:
-            raise ValueError(f"Could not find closing brace for '{patch_name}'")
-
-        # Extract patch contents
-        patch_content = content[brace_start + 1:brace_end]
-
-
-        
-        # Remove existing sep entry (parenthesized list)
-        patch_content = re.sub(
-            r"\bsep\s*\([^;]*?\)\s*;",
-            "",
-            patch_content,
-            flags=re.DOTALL
-        )
-        
-        # Remove existing ribbonPatch block
-        patch_content = re.sub(
-            r'ribbonPatch\s*\{[^{}]*\}',
-            "",
-            patch_content,
-            flags=re.DOTALL
-        )
-        # Insert new ribbonPatch entry
-        patch_content = patch_content.rstrip() + "\n" + ribbon_patch + "\n"
-
-        ## Replace patch block in file
-        #content = (
-        #    content[:match.start(2)]
-        #    + patch_content
-        #    + content[match.end(2):]
-        #)
-
-        # Replace original patch contents
-        content = (
-            content[:brace_start + 1]
-            + patch_content
-            + "\n    "
-            + content[brace_end:]
-        )
-
-        
-        # Write updated file
-        with open(boundary.path, "w") as f:
-            f.write(content)
 
     #
     # Laminar Simulation Settings
