@@ -1825,7 +1825,7 @@ class radMeridional:
         
         # number of mesh block faces which will be part of the meanplane
         #  starts from 0
-        nMeanplaneBlocks = 5
+        nMeanplaneBlocks = configB["nMeanplaneBlocks"]
         
         if tERounded == True:
             
@@ -1840,30 +1840,7 @@ class radMeridional:
               aFOne = self.aF[label+"_blade"],
               aFTwo = self.aF[label+"_meshBlock"],
               splitDim = 0,
-              splits = [
-                [0.00, 0.01],
-                [0.01, 0.05],
-                [0.05, 0.15],
-                [0.15, 0.25],
-                [0.25, 0.35],
-                [0.35, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.65],
-                [0.65, 0.75],
-                [0.75, 0.85],
-                [0.85, 0.95],
-                [0.95, 0.99],
-                [0.99, 1.00],
-                #[0.00, 0.02],
-                #[0.02, 0.10],
-                #[0.10, 0.30],
-                #[0.30, 0.45],
-                #[0.45, 0.55],
-                #[0.55, 0.70],
-                #[0.70, 0.90],
-                #[0.90, 0.98],
-                #[0.98, 1.00],
-              ],
+              splits = configB["splits"],
             ).buildExtract(self.container) 
             
 
@@ -1901,19 +1878,7 @@ class radMeridional:
               aFOne = self.aF[label+"_blade"],
               aFTwo = self.aF[label+"_meshBlock"],
               splitDim = 0,
-              splits = [
-                [0.00, 0.05],
-                [0.05, 0.15],
-                [0.15, 0.25],
-                [0.25, 0.35],
-                [0.35, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.65],
-                [0.65, 0.75],
-                [0.75, 0.85],
-                [0.85, 0.95],
-                [0.95, 1.00],
-              ],
+              splits = configB["splits"],
               tEMeshBlockThickness = meshBlock_thickness,
               meanplaneFromBlocks = True,
               meanplaneExtOut = 0.02,
@@ -2146,6 +2111,7 @@ class radMeridional:
             self.aG.push_back(face.clone() << "xyz_"+label+"_meanplaneFaceOnBlock_"+str(i))
           else:
             couplingFaces.append(face)
+            self.aG.push_back(face.clone() << "xyz_"+label+"_couplingFaceOnBlock_"+str(i))
         
         #
         # Faces extending from the mesh block leading edge area to the inlet.
@@ -2160,6 +2126,8 @@ class radMeridional:
             couplingFaces.append(dtOO.map3dTo3d.MustDownCast(blocks[-1]).segmentConstUPercent( 1.0 ))
             couplingFaces.append(dtOO.map3dTo3d.MustDownCast(blocks[0]).segmentConstUPercent( 0.0 ))
         
+        print("len(couplingFaces) = "+str(len(couplingFaces)))   
+
         #
         # Create the grid channel.
         #
@@ -2183,7 +2151,7 @@ class radMeridional:
         self.aG.push_back(
             gc << "xyz_"+label+"_gridChannel"
         )
-                  
+         
         #
         # Apply the mesh settings to the grid channel.
         #
@@ -2206,22 +2174,45 @@ class radMeridional:
             bladeHubElementSize = scaOneD_scaCurve2dOneDPointConstruct(
                 [
                    dtOO.dtPoint2(0.00, 0.001),
-                   dtOO.dtPoint2(0.01, 0.002),
-                   dtOO.dtPoint2(0.05, 0.014),
+                   #dtOO.dtPoint2(0.02, 0.002),
+                   dtOO.dtPoint2(0.05, 0.008),
                    dtOO.dtPoint2(0.10, 0.015),
+                   dtOO.dtPoint2(0.40, 0.015),
                    dtOO.dtPoint2(0.45, 0.003),
                    dtOO.dtPoint2(0.50, 0.002),
                    dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.015),
                    dtOO.dtPoint2(0.90, 0.015),
-                   dtOO.dtPoint2(0.95, 0.014),
-                   dtOO.dtPoint2(0.99, 0.002),
+                   dtOO.dtPoint2(0.95, 0.008),
+                   #dtOO.dtPoint2(0.99, 0.001),
                    dtOO.dtPoint2(1.00, 0.001),
                 ], 1
             )(),
-            bladeHubElementScale = 0.3,
+            bladeShroudElementSize = scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.001),
+                   #dtOO.dtPoint2(0.02, 0.002),
+                   dtOO.dtPoint2(0.05, 0.008),
+                   dtOO.dtPoint2(0.10, 0.015),
+                   dtOO.dtPoint2(0.40, 0.015),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.015),
+                   dtOO.dtPoint2(0.90, 0.015),
+                   dtOO.dtPoint2(0.95, 0.008),
+                   #dtOO.dtPoint2(0.99, 0.001),
+                   dtOO.dtPoint2(1.00, 0.001),
+                ], 1
+            )(),
+            bladeHubElementScale = 0.4,
+            bladeShroudElementScale = 0.4,
+            setBladeNE = "hub",
+            #setBladeNE = "shroud",
             charLengthMax=0.03,
             charLengthMin=0.015,
             meshTEBlocks = not(tERounded),
+            bladeHubShroudDirection = 0,
         ).enableDebug().buildExtract( self.container )
          
         # Mesh topology setting for sharp trailing edge

@@ -396,6 +396,7 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
         bladeHubElementScale: float = None,
         bladeShroudElementSize: scaOneD = None,
         bladeShroudElementScale: float = None,
+        setBladeNE: str = "hub",
         charLengthMin: float = 0.05,
         charLengthMax: float = 0.10,
         meshTEBlocks: bool = False,
@@ -466,7 +467,8 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
         self.bladeHubElementScale_ = bladeHubElementScale
         self.bladeShroudElementSize_ = bladeShroudElementSize
         self.bladeShroudElementScale_ = bladeShroudElementScale
-        
+        self.setBladeNE_ = setBladeNE
+
         self.bladeHubShroudDirection = bladeHubShroudDirection
         self.boundaryLayerDir = boundaryLayerDirection
 
@@ -820,13 +822,14 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
             # only the block faces which are part of the meanplane are pushed
             if i <= self.nMeanplaneBlocks_:
                 aG.push_back(blockFace << "block_"+str(i))
-            
+        
             # add block volumes, those are 6-sided and meshed transfinite
             rid = m3dGmsh.getModel().addIfRegionToGmshModel(block)
             m3dGmsh.getModel().getDtGmshRegionByTag( rid ).meshTransfiniteRecursive()
             m3dGmsh.getModel().getDtGmshRegionByTag( rid ).meshWNElements(1,1,1)
             m3dGmsh.getModel().getDtGmshRegionByTag( rid ).meshRecombineRecursive()
-        
+
+         
         #
         # name regions
         #
@@ -902,14 +905,14 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                 '{"labels" : "block_*"},'
                 '{"labels" : "coupling_*"}'
               '],'
-              '"_inc" : 10.0,'
+              '"_inc" : 2.0,'
               '"_facesPerEntry" : []'
             '}'
           ), 
           None, None, None, aG, None, m3dGmsh 
         )
         ob.preUpdate()
-         
+        
         #
         # Manage Faces and Edges
         #
@@ -989,9 +992,29 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                 "*blade_*", "*blade_*"
             )
 
-        bladeHubLines = set(bladeLines)&set(hubLines)
-        bladeShroudLines = set(bladeLines)&set(shroudLines)
+        bladeHubLines = [line for line in bladeLines if line in set(hubLines)]
+        bladeShroudLines = [line for line in bladeLines if line in set(shroudLines)]
         
+
+        blockLines1 = \
+            m3dGmsh.getModel().getDtGmshEdgeTagListByFromToPhysical(
+                "*block_*", "*block_*"
+            )
+        
+        blockHubLines1 = [line for line in blockLines1 if line in set(hubLines)]
+        blockShroudLines1 = [line for line in blockLines1 if line in set(shroudLines)]
+
+        blockLines2 = \
+            m3dGmsh.getModel().getDtGmshEdgeTagListByFromToPhysical(
+                "*coupling_*", "*coupling_*"
+            )
+
+        blockHubLines2 = [line for line in blockLines2 if line in set(hubLines)]
+        blockShroudLines2 = [line for line in blockLines2 if line in set(shroudLines)]
+
+        blockHubLines = blockHubLines1 + blockHubLines2
+        blockShroudLines = blockShroudLines1 + blockShroudLines2
+
         # trailing edge hub and shroud edges have to be removed here if
         #  trailing edge mesh blocks exist
         if self.meshTEBlocks_ == True:
@@ -999,8 +1022,7 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
               set(bladeHubLines)-set(-np.array(tEHub))-set(tEHub)
             bladeShroudLines = \
               set(bladeShroudLines)-set(-np.array(tEShroud))-set(tEShroud)
-            
-        
+        #return    
         #
         # add debug faces and line
         #
@@ -1029,7 +1051,6 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
             #otherShroudLines = set(otherShroudLines) \
             #    - set([-x for x in tEList]) \
             #    - set(tEList)
-            
             # all faces
             for faceLabel in [
                   "*hub*", "*shroud*", 
@@ -1049,7 +1070,7 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
             for faceLabel in [
                 "*inlet*", "*outlet*", "*pressure_*", "*suction_*", "*coupling_*"
                 ]:
-                
+                    
                 faces = m3dGmsh.getModel().getDtGmshFaceListByPhysical(faceLabel)
                 for face in faces:
                     self.appendAnalyticGeometry(
@@ -1064,6 +1085,8 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                   "bladeHubLines",
                   #"TrailingEdgeLines",
                   "bladeShroudLines",
+                  "blockHubLines",
+                  "blockShroudLines",
                   #"otherHubLines",
                   #"otherShroudLines"
                 ],
@@ -1073,14 +1096,16 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                   bladeHubLines,
                   #tEList,
                   bladeShroudLines,
+                  blockHubLines,
+                  blockShroudLines,
                   #otherHubLines,
                   #otherShroudLines
                 ]
             ):
-                for ii in lines:
+                for nn,ii in enumerate(lines):
                   self.appendAnalyticGeometry(
                     m3dGmsh.getModel().getDtGmshEdgeByTag( ii ).getMap1dTo3d(),
-                    "debug_lineNE_"+self.label_+"_"+lab+"_"+str(ii)
+                    "debug_lineNE_"+self.label_+"_"+lab+"_"+str(nn)+"_"
                   )
             # faces and lines which will be meshed unstructured with boundary layer
             for faceAndLines in unstrFacesAndh2sLines:
@@ -1104,7 +1129,7 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                     periodic[1].getMap2dTo3d(),
                     "debug_periodic1_"+self.label_+"_"+str(i)+"_"+periodic[1].getPhysicalString()
                 )
-
+        
         #
         # gradings
         #
@@ -1159,18 +1184,55 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
             theEdge.setNElements( self.nElementsSpanwise_ )
             theEdge.setGrading( 1.0, gradings["hubToShroud"][0] )
         
-        # along blade
-        for lines, elementSize, elementScale, outStr in zip(
-            [bladeShroudLines, bladeHubLines,],
-            [self.bladeShroudElementSize_, self.bladeHubElementSize_,],
-            [self.bladeShroudElementScale_, self.bladeHubElementScale_,],
-            ["BladeShroud", "BladeHub",],
+        # HS-Lists are arranged differently depending if elements are set
+        # on hub or shroud
+        if self.setBladeNE_ == "hub":
+            bladeHSLines = [bladeHubLines, bladeShroudLines,]
+            blockHSLines = [blockHubLines, blockShroudLines,]
+            hsElementSize = [self.bladeHubElementSize_, self.bladeShroudElementSize_,]
+            hsElementScale = [self.bladeHubElementScale_, self.bladeShroudElementScale_,]
+            hsStr = ["BladeHub", "BladeShroud",]
+        elif self.setBladeNE_ == "shroud":
+            bladeHSLines = [bladeShroudLines,bladeHubLines,]
+            blockHSLines = [blockShroudLines, blockHubLines,]
+            hsElementSize = [self.bladeShroudElementSize_, self.bladeHubElementSize_]
+            hsElementScale = [self.bladeShroudElementScale_, self.bladeHubElementScale_]
+            hsStr = ["BladeShroud", "BladeHub"]
+        else:
+            logging.error("invalid option '%s'. Valid options are 'hub' and 'shroud'"% self.setBladeNE_)
+        
+        # list tracking the numbers of elements along the blade on the meshblocks
+        nE_list = []
+        
+        #
+        # mesh along blade and on meshblocks
+        #
+
+        # iterating over hub and shroud
+        for nPos, (lines, blockLines, elementSize, elementScale, outStr) in enumerate(
+            zip(
+                bladeHSLines,
+                blockHSLines,
+                hsElementSize,
+                hsElementScale,
+                hsStr,
+            )
         ):
             direction = self.bladeHubShroudDirection
-            for line in lines:
+            
+            # iterating over edges 
+            for bl, line in enumerate(lines):
                 theEdge = m3dGmsh.getModel().getDtGmshEdgeByTag( line )
+                theBlock = m3dGmsh.getModel().getDtGmshEdgeByTag( blockLines[bl] )
+                
                 if elementSize!=None:
+
+                    # edge lengt of blade (eL) and block (elB)
                     eL = theEdge.getMap1dTo3d().length()
+                    eLB = theBlock.getMap1dTo3d().length()
+                    
+                    ratioBB = eLB / eL
+
                     v0 = theEdge.getMap1dTo3d().getPointPercent(0.0)
                     v1 = theEdge.getMap1dTo3d().getPointPercent(1.0)
                     p_0_uv = self.blade_.reparamPercentOnFace( v0 )
@@ -1185,17 +1247,48 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                     p_1_uv = dtPoint2(p_1_uv[0] % 1.0, p_1_uv[1] % 1.0)
                     ms_0 = elementSize( p_0_uv[direction] )[0]
                     ms_1 = elementSize( p_1_uv[direction] )[0]
-                    nE_0 = math.ceil(eL/ms_0)
-                    nE_1 = math.ceil(eL/ms_1)
-                    nE = math.ceil(
-                      min(nE_0,nE_1) + elementScale * abs(nE_1 - nE_0)
-                    )
+                    
+                    #if bl == 0:
+                    #    msB_0 = ms_0 * ratioBB
+                    #else:
+                    #    msB_0 = (msB_1 + ms_0 * ratioBB)/2
+                    #msB_1 = ms_1 * ratioBB
+                    
+                    # mesh sizing on the block is is multiplied with ratioBB between edge lengths
+                    msB_0 = ms_0 * ratioBB
+                    msB_1 = ms_1 * ratioBB
+                    
+                    # number of elements on the edges
+                    if nPos == 0:
+                        # iteration 0 of the hub-shroud loop
+                        # this Iteration is performed depending on the ordering of the HS-Lists
+                        # Here the number of elements are specified
+                        nE_0 = math.ceil(eL/ms_0)
+                        nE_1 = math.ceil(eL/ms_1)
+                        nE = math.ceil(
+                          min(nE_0,nE_1) + elementScale * abs(nE_1 - nE_0)
+                        )
+
+                        # append the number of elements for iteration 1 of the hub-shroud loop
+                        nE_list.append(nE)
+                        logging.info(
+                            "\n    nElements determined on %s: (%f -> %d) -> (%f -> %d) => %d"
+                          %
+                          (
+                            self.setBladeNE_,
+                            eL/ms_0, nE_0, eL/ms_1, nE_1, nE
+                          )
+                        )
+                    else:
+                        # second iteration of the hub-shroud loop
+                        # here the previosly stored element numberings are used
+                        nE = nE_list[bl]
 
                     logging.info(
-                        "\n  %s Edge %d / length %f "
+                        "\n  %s Blade Edge %d / length %f "
                         "\n    p_uv: (%f, %f) -> (%f, %f) "
                         "\n    meshLength: (%f) -> (%f) "
-                        "\n    nElements (%f -> %d) -> (%f -> %d) => %d"
+                        "\n    nElements %d"
                       %
                       (
                         outStr,
@@ -1204,10 +1297,22 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                         p_0_uv[0], p_0_uv[1],
                         p_1_uv[0], p_1_uv[1],
                         ms_0, ms_1,
-                        eL/ms_0, nE_0, eL/ms_1, nE_1, nE
+                        nE
                       )
                     )
-
+                    logging.info(
+                        "\n  %s Block Edge %d / length %f "
+                        "\n    meshLength: (%f) -> (%f) "
+                      %
+                      (
+                        outStr,
+                        blockLines[bl],
+                        eLB,
+                        msB_0, msB_1,
+                      )
+                    )
+                    
+                    # gradings on the blade edge
                     theEdge.meshTransfiniteWNElements( 1, 1.0, nE )
                     gradings = self.addGrading(
                       gradings,
@@ -1223,6 +1328,23 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                       ms_1
                     )
                     theEdge.setGrading( 1.0, gradings["tangentialBlade_"+str(line)][0] )
+
+                    # gradings on the block edge
+                    theBlock.meshTransfiniteWNElements( 1, 1.0, nE )
+                    gradings = self.addGrading(
+                      gradings,
+                      sca3PPointsBSplineOneDCompound(
+                        sca3PPointsBSplineOneD(
+                          1./nE, msB_0 / eLB,
+                          1.-1./nE, (eLB-msB_1) / eLB,
+                        )
+                      ),
+                      "tangentialBlock_"+str(blockLines[bl]),
+                      m3dGmsh,
+                      msB_0,
+                      msB_1
+                    )
+                    theBlock.setGrading( 1.0, gradings["tangentialBlock_"+str(blockLines[bl])][0] )
                 
                 else:
                     theEdge.meshTransfiniteWNElements( 1, 1.0, 5 )
