@@ -1245,8 +1245,11 @@ data set is provided in
 <a class="reference external" href="https://doi.org/10.5281/zenodo.14014525">[axial_turbine_database]</a>.
 This GitHub repository serves as the database for this demonstration case.</p>
 <p>Run this tutorial by executing:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">OSLO_LOCK_PATH</span><span class="o">=</span>/tmp<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">FOAM_SIGFPE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>python3.12<span class="w"> </span>-m<span class="w"> </span>doctest<span class="w"> </span>build.py
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">OSLO_LOCK_PATH</span><span class="o">=</span>/tmp<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FOAM_SIGFPE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMPI_ALLOW_RUN_AS_ROOT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMPI_ALLOW_RUN_AS_ROOT_CONFIRM</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python3<span class="w"> </span>-m<span class="w"> </span>doctest<span class="w"> </span>build.py
 </pre></div>
 </div>
 <p>Import <code class="docutils literal notranslate"><span class="pre">logging</span></code> package and create a configuration:</p>
@@ -1454,11 +1457,14 @@ installation.</p>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">control_dict</span><span class="p">[</span><span class="s1">'writeInterval'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">control_dict</span><span class="p">[</span><span class="s1">'endTime'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">turbulence_properties</span><span class="p">[</span><span class="s2">"RAS"</span><span class="p">][</span><span class="s2">"turbulence"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'none'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'faceLimited Gauss linear 0.33'</span>
-<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(p)'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'faceLimited Gauss linear 0.33'</span>
-<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(U)'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'faceLimited Gauss linear 0.33'</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'none'</span><span class="p">]</span> <span class="o">=</span> \
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'faceLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(p)'</span><span class="p">]</span> <span class="o">=</span> \
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'faceLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(U)'</span><span class="p">]</span> <span class="o">=</span> \
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'faceLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'divSchemes'</span><span class="p">][</span><span class="s1">'div(phi,U)'</span><span class="p">]</span> <span class="o">=</span> \
-<span class="gp">... </span>    <span class="s1">'Gauss linearUpwindV faceLimited Gauss linear 0.33'</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linearUpwindV'</span><span class="p">,</span> <span class="s1">'faceLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 <span class="gp">... </span>  <span class="c1">#</span>
 <span class="gp">... </span>  <span class="c1"># Simulate until 1000 iterations reached as a turbulent simulation with</span>
@@ -1467,16 +1473,23 @@ installation.</p>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">control_dict</span><span class="p">[</span><span class="s1">'writeInterval'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1000</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">control_dict</span><span class="p">[</span><span class="s1">'endTime'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1000</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">turbulence_properties</span><span class="p">[</span><span class="s2">"RAS"</span><span class="p">][</span><span class="s2">"turbulence"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'none'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'cellLimited Gauss linear 0.33'</span>
-<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(p)'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'cellLimited Gauss linear 0.33'</span>
-<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(U)'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'cellLimited Gauss linear 0.33'</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'none'</span><span class="p">]</span> <span class="o">=</span> \
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'cellLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(p)'</span><span class="p">]</span> <span class="o">=</span> \
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'cellLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'gradSchemes'</span><span class="p">][</span><span class="s1">'grad(U)'</span><span class="p">]</span> <span class="o">=</span> \
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'cellLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">fv_schemes</span><span class="p">[</span><span class="s1">'divSchemes'</span><span class="p">][</span><span class="s1">'div(phi,U)'</span><span class="p">]</span> <span class="o">=</span> \
-<span class="gp">... </span>    <span class="s1">'Gauss linearUpwindV cellLimited Gauss linear 0.33'</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linearUpwindV'</span><span class="p">,</span> <span class="s1">'cellLimited'</span><span class="p">,</span> <span class="s1">'Gauss'</span><span class="p">,</span> <span class="s1">'linear'</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 <span class="gp">... </span>  <span class="c1">#</span>
 <span class="gp">... </span>  <span class="c1"># Reconstruct the case</span>
 <span class="gp">... </span>  <span class="c1">#</span>
 <span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">reconstruct_par</span><span class="p">()</span>
+<span class="gp">... </span>  <span class="c1">#</span>
+<span class="gp">... </span>  <span class="c1"># Calculate relative velocity</span>
+<span class="gp">... </span>  <span class="c1">#</span>
+<span class="gp">... </span>  <span class="n">fc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"uRel"</span><span class="p">)</span>
 <span class="gp">... </span>  <span class="c1">#</span>
 <span class="gp">... </span>  <span class="c1"># Extract the rotation speed from the case</span>
 <span class="gp">... </span>  <span class="c1">#</span>
@@ -1525,6 +1538,7 @@ installation.</p>
 <span class="gp">... </span>  <span class="c1">#</span>
 <span class="gp">... </span>  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
 <span class="gp">... </span>    <span class="n">logging</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'Catch exception : </span><span class="si">%s</span><span class="s1">'</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+<span class="go">(...</span>
 </pre></div>
 </div>
 <p>Compare simulation results with the results in the database. Accept an error of
