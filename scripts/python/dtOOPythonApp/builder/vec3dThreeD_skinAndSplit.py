@@ -229,7 +229,8 @@ class vec3dThreeD_skinAndSplit(dtBundleBuilder):
         self.aFOne_ = vec3dSurfaceTwoD.MustDownCast( aFOne )
         self.aFTwo_ = vec3dSurfaceTwoD.MustDownCast( aFTwo )
         self.splitDim_ = splitDim
-        self.splits_ = splits
+        self.splits_ = []
+        self.angles_ = []
         
         self.thickness_ = tEMeshBlockThickness
         self.meanplaneFromBlocks_ = meanplaneFromBlocks
@@ -244,16 +245,43 @@ class vec3dThreeD_skinAndSplit(dtBundleBuilder):
         elif self.splitDim_ == 1:
           self.normalOnHs_ = dtVector3(0,1,0)
 
-        # adjust splits to corresponding parameter space
+        ## adjust splits to corresponding parameter space
+        #if splits != [[]]:
+        #  for split in self.splits_:
+        #    cc = 0
+        #    if self.splitDim_ == 0:
+        #      split[0] = self.aFOne_.x_percent( split[0], 0.0 )[0]
+        #      split[1] = self.aFOne_.x_percent( split[1], 0.0 )[0]
+        #    elif self.splitDim_ == 1:
+        #      split[0] = self.aFOne_.x_percent( 0.0, split[0] )[1]
+        #      split[1] = self.aFOne_.x_percent( 0.0, split[1] )[1]
+
+        # unpacking split list.
+        # list entries can now be of the types: 
+        #   list : [split0, split1]
+        #   tuple : ([split0, split1], targetAngle)
         if splits != [[]]:
-          for split in self.splits_:
-            cc = 0
-            if self.splitDim_ == 0:
-              split[0] = self.aFOne_.x_percent( split[0], 0.0 )[0]
-              split[1] = self.aFOne_.x_percent( split[1], 0.0 )[0]
-            elif self.splitDim_ == 1:
-              split[0] = self.aFOne_.x_percent( 0.0, split[0] )[1]
-              split[1] = self.aFOne_.x_percent( 0.0, split[1] )[1]
+            for split_entry in splits:
+                # unpacking entry
+                if isinstance(split_entry, tuple):
+                    split, angle = split_entry
+                else:
+                    # if no angle is provided 90 degree are set
+                    split = split_entry
+                    angle = np.pi/2
+
+                cc = 0
+                if self.splitDim_ == 0:
+                    split0 = self.aFOne_.x_percent(split[0], 0.0)[0]
+                    split1 = self.aFOne_.x_percent(split[1], 0.0)[0]
+                elif self.splitDim_ == 1:
+                    split0 = self.aFOne_.x_percent(0.0, split[0])[1]
+                    split1 = self.aFOne_.x_percent(0.0, split[1])[1]
+                
+                self.splits_.append([split0, split1])
+                self.angles_.append(angle)
+        else:
+            self.splits_ = splits
 
     def build(self) -> None:
         """Build part.
@@ -659,7 +687,7 @@ class vec3dThreeD_skinAndSplit(dtBundleBuilder):
             blockSplit1 = split[1]
             
             # target angle between blade tangent and extending edge
-            targetAngle = -1*np.pi/2
+            #targetAngle = -1*np.pi/2
             tolerance = 1e-2
             
             # perturbation and number of iteration for newtons approximation
@@ -688,14 +716,16 @@ class vec3dThreeD_skinAndSplit(dtBundleBuilder):
                                 iCorrect
                             )
                         
-                        error =  meanAngle - targetAngle
+                        targetAngle = self.angles_[cc]
+                        error =  meanAngle + targetAngle
                         
                         logging.info(
-                            "Correction: %d | blockSplit1: %f | angle: %f deg | error: %f deg"
+                            "Correction: %d | blockSplit1: %f | angle: %f deg | target: %f deg | error: %f deg"
                             % (
                                 iCorrect,
                                 blockSplit1,
                                 meanAngle * 180 / np.pi,
+                                targetAngle * 180 / np.pi,
                                 error * 180 / np.pi
                             )
                         )
@@ -723,14 +753,12 @@ class vec3dThreeD_skinAndSplit(dtBundleBuilder):
 
                         # Newton correction
                         delta = -error / derivative
-                        print("delta = " +str(delta)) 
                         delta = np.clip(delta, -maxDelta, maxDelta)
 
                         # Change split position
                         blockSplit1 += delta
 
                     except:
-                        print("ERROR: Failed in correct")
 
                         bestSplit = min(errorList, key=lambda x: abs(x[0]))
 
@@ -752,7 +780,7 @@ class vec3dThreeD_skinAndSplit(dtBundleBuilder):
 
                     blockSplit1 = bestSplit[1] 
             #
-            # Splliting surrounding surface according to corrected split position
+            # Splitting surrounding surface according to corrected split position
             #
             blockSurf = vec3dSurfaceTwoD(
                 bSplineSurface_bSplineSurfaceSplitConstructOCC(

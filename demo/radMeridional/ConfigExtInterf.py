@@ -157,6 +157,42 @@ class ConfigExtInterf():
             "u_te" : [1.00],
 
             "orientation" : -1,
+            "splits" : [
+                ([0.00, 0.015], np.pi/180 * 125),
+                #([0.01, 0.02], np.pi/180 * 107.5),
+                ([0.015, 0.10], np.pi/180 * 100),
+                [0.10, 0.25],
+                [0.25, 0.45],
+                [0.45, 0.55],
+                [0.55, 0.75],
+                ([0.75, 0.90], np.pi/180 * 80),
+                #([0.95, 0.98], np.pi/180 * 72.5),
+                ([0.90, 0.985], np.pi/180 * 55),
+                [0.985, 1.00],
+                #([0.00, 0.01], np.pi/180 * 125),
+                #([0.01, 0.02], np.pi/180 * 107.5),
+                #[0.02, 0.05],
+                #[0.05, 0.35],
+                #[0.35, 0.45],
+                #[0.45, 0.55],
+                #[0.55, 0.65],
+                #[0.65, 0.95],
+                #([0.95, 0.98], np.pi/180 * 72.5),
+                #([0.98, 0.99], np.pi/180 * 55),
+                #[0.99, 1.00],
+                ##([0.00, 0.01], np.pi/180 * 125),
+                ##([0.01, 0.03], np.pi/180 * 107.5),
+                ##[0.03, 0.10],
+                ##[0.10, 0.35],
+                ##[0.35, 0.45],
+                ##[0.45, 0.55],
+                ##[0.55, 0.75],
+                ##[0.75, 0.90],
+                ##([0.90, 0.97], np.pi/180 * 72.5),
+                ##([0.97, 0.99], np.pi/180 * 55),
+                ##[0.99, 1.00],
+            ],
+            "nMeanplaneBlocks" : 3,
         }
         # Case - Fitted to blade
         self.configRunner = {
@@ -210,7 +246,33 @@ class ConfigExtInterf():
 
             "adjustRadius" : True,
             "orientation" : 1,
-
+            "splits" : [
+                ([0.00, 0.01], np.pi/180 * 125),
+                #([0.01, 0.02], np.pi/180 * 107.5),
+                ([0.01, 0.05], np.pi/180 * 100),
+                [0.05, 0.35],
+                [0.35, 0.45],
+                [0.45, 0.55],
+                [0.55, 0.65],
+                ([0.65, 0.95], np.pi/180 * 80),
+                #([0.95, 0.98], np.pi/180 * 72.5),
+                ([0.95, 0.99], np.pi/180 * 55),
+                [0.99, 1.00],
+                #([0.00, 0.01], np.pi/180 * 120),
+                #[0.01, 0.05],
+                #[0.05, 0.15],
+                #[0.15, 0.25],
+                #[0.25, 0.35],
+                #[0.35, 0.45],
+                #[0.45, 0.55],
+                #[0.55, 0.65],
+                #[0.65, 0.75],
+                #[0.75, 0.85],
+                #[0.85, 0.95],
+                #([0.95, 0.99], np.pi/180 * 60),
+                #[0.99, 1.00],
+            ],
+            "nMeanplaneBlocks" : 3,
         }
         ## Case: of_ExtInterf_0
         #self.configRunner = {
@@ -502,7 +564,7 @@ def run(*args, **kwargs):
 
     generate.createMeridional(configM, hubCurves, shroudCurves)
     generate.createBlade(configGV)
-    generate.createBlade(configRu)
+    #generate.createBlade(configRu)
 
     cc = generate.getContainer()
     
@@ -514,7 +576,10 @@ def run(*args, **kwargs):
     #rr.Show( rr.Find( "debug_mpCurveHub", True), "mpCurveHub" )
     #rr.Show( rr.Find( "debug_mpCurveShr", True), "mpCurveShr" )
     #rr.Show( rr.Find( "gv_meanplane", True), "gv_meanplane" )
-    #rr.Show( rr.Find( "xyz_gv_blade", True), "xyz_gv_blade" )
+    rr.Show( rr.Find( "xyz_gv_blade", True), "xyz_gv_blade" )
+    rr.Show( rr.Find( "xyz_gv_meshBlock_.*", True), "xyz_gv_meshBlock_" )
+    #rr.Show( rr.Find( "xyz_ru_blade", True), "xyz_ru_blade" )
+    #rr.Show( rr.Find( "xyz_ru_meshBlock_.*", True), "xyz_ru_meshBlock_" )
     
     #bV = cc.cptr_bV()
     
@@ -542,7 +607,7 @@ if __name__ == "__main__":
     generate.createBlade(configRu)
     
     container = generate.getContainer()
-    #bV = container.cptr_bV()
+    bV = container.cptr_bV()
      
     #container = generate.getContainer()
     #from dtOOPythonApp.tools import dtOO2OCC
@@ -568,13 +633,13 @@ if __name__ == "__main__":
     #  "interface.stp"
     #)
     
-    #bV["ru_mesh"].makeGrid()
-    #bV["gv_mesh"].makeGrid()
-    #bV["meshLayers"].makeGrid()
+    bV["ru_mesh"].makeGrid()
+    bV["gv_mesh"].makeGrid()
+    ##bV["meshLayers"].makeGrid()
 
-    stateLbl = "meshBlockNormal"
+    stateLbl = "meshBlockTupl"
     indiv = "0"
     
-    createOFCase(container, stateLbl, indiv, 0.36)
+    #createOFCase(container, stateLbl, indiv, 0.36)
 
     # ------------------- EOF ------------------- #
