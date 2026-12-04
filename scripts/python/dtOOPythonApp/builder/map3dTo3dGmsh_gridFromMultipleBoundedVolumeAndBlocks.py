@@ -1203,7 +1203,7 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
         
         # list tracking the numbers of elements along the blade on the meshblocks
         nE_list = []
-        
+        noElementSize = 0 
         #
         # mesh along blade and on meshblocks
         #
@@ -1347,7 +1347,10 @@ class map3dTo3dGmsh_gridFromMultipleBoundedVolumeAndBlocks(dtBundleBuilder):
                     theBlock.setGrading( 1.0, gradings["tangentialBlock_"+str(blockLines[bl])][0] )
                 
                 else:
-                    theEdge.meshTransfiniteWNElements( 1, 1.0, 5 )
+
+                    if noElementSize >= 1:
+                        theEdge.meshTransfiniteWNElements( 1, 1.0, 5 )
+                    noElementSize += 1
         
         # from blade to block
         for line in bladeToBlockLines:
