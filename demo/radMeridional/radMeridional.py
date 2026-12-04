@@ -324,6 +324,10 @@ class radMeridional:
     orientation of the blade in the regular channel. If the blade extends in the 
     positive u-direction of the regular channel, it is set to ``1``. If the blade
     extends in the negative u-direction this value has to be set to ``-1``.
+    
+    >>> from dtOOPythonApp.builder import (
+    ...     scaOneD_scaCurve2dOneDPointConstruct
+    ... )
 
     >>> configGuideVane = {
     ...     "label" : "gv",
@@ -345,6 +349,29 @@ class radMeridional:
     ...     "u_mid" : [0.20],
     ...     "t_te" : [0.01],
     ...     "u_te" : [0.80],
+    ... 
+    ...     "nMeanplaneBlocks" : 3,
+    ...     "splits" : [
+    ...         ([0.00, 0.015], np.pi/180 * 100),
+    ...         ([0.015, 0.1], np.pi/180 * 90),
+    ...         [0.1, 0.2],
+    ...         [0.2, 0.45],
+    ...         [0.45, 0.55],
+    ...         [0.55, 0.80],
+    ...         ([0.80, 0.90], np.pi/180 * 85),
+    ...         ([0.90, 0.985], np.pi/180 * 80),
+    ...         [0.985, 1.00],
+    ...     ],
+    ...     "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+    ...         [
+    ...             dtOO.dtPoint2(0.00, 0.04),
+    ...             dtOO.dtPoint2(0.45, 0.007),
+    ...             dtOO.dtPoint2(0.50, 0.007),
+    ...             dtOO.dtPoint2(0.55, 0.007),
+    ...             dtOO.dtPoint2(1.00, 0.04),
+    ...         ], 1
+    ...     )(),
+    ...     "bladeHubElementScale" : 0.3,
     ... 
     ...     "adjustRadius" : False,
     ...     "orientation" : -1,
@@ -414,6 +441,30 @@ class radMeridional:
     ...     "u_mid" : [0.50],
     ...     "t_te" : [0.02],
     ...     "u_te" : [0.80],
+    ... 
+    ...     "nMeanplaneBlocks" : 3,
+    ...     "splits" : [
+    ...         ([0.00, 0.015], np.pi/180 * 100),
+    ...         ([0.015, 0.1], np.pi/180 * 90),
+    ...         [0.1, 0.2],
+    ...         [0.2, 0.45],
+    ...         [0.45, 0.55],
+    ...         [0.55, 0.80],
+    ...         ([0.80, 0.90], np.pi/180 * 85),
+    ...         ([0.90, 0.985], np.pi/180 * 80),
+    ...         [0.985, 1.00],
+    ...     ],
+    ...     "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+    ...         [
+    ...             dtOO.dtPoint2(0.00, 0.04),
+    ...             dtOO.dtPoint2(0.45, 0.007),
+    ...             dtOO.dtPoint2(0.50, 0.007),
+    ...             dtOO.dtPoint2(0.55, 0.007),
+    ...             dtOO.dtPoint2(1.00, 0.04),
+    ...         ], 1
+    ...     )(),
+    ...     "bladeHubElementScale" : 0.3,
+    ... 
     ...     "adjustRadius" : True,
     ...     "orientation" : 1,
     ... }
@@ -2111,7 +2162,6 @@ class radMeridional:
             self.aG.push_back(face.clone() << "xyz_"+label+"_meanplaneFaceOnBlock_"+str(i))
           else:
             couplingFaces.append(face)
-            self.aG.push_back(face.clone() << "xyz_"+label+"_couplingFaceOnBlock_"+str(i))
         
         #
         # Faces extending from the mesh block leading edge area to the inlet.
@@ -2126,8 +2176,6 @@ class radMeridional:
             couplingFaces.append(dtOO.map3dTo3d.MustDownCast(blocks[-1]).segmentConstUPercent( 1.0 ))
             couplingFaces.append(dtOO.map3dTo3d.MustDownCast(blocks[0]).segmentConstUPercent( 0.0 ))
         
-        print("len(couplingFaces) = "+str(len(couplingFaces)))   
-
         #
         # Create the grid channel.
         #
@@ -2167,48 +2215,16 @@ class radMeridional:
             nMeanplaneBlocks = nMeanplaneBlocks,
             blade = self.aG["xyz_"+label+"_blade"],
             nBoundaryLayers = 15,
-            nElementsSpanwise = 50,
+            nElementsSpanwise = 60,
             nElementsNormal = 8,
             firstElementSizeHubToShroud = 0.001,
             firstElementSizeNormalBlade = 0.001,
-            bladeHubElementSize = scaOneD_scaCurve2dOneDPointConstruct(
-                [
-                   dtOO.dtPoint2(0.00, 0.001),
-                   #dtOO.dtPoint2(0.02, 0.002),
-                   dtOO.dtPoint2(0.05, 0.008),
-                   dtOO.dtPoint2(0.10, 0.015),
-                   dtOO.dtPoint2(0.40, 0.015),
-                   dtOO.dtPoint2(0.45, 0.003),
-                   dtOO.dtPoint2(0.50, 0.002),
-                   dtOO.dtPoint2(0.55, 0.003),
-                   dtOO.dtPoint2(0.60, 0.015),
-                   dtOO.dtPoint2(0.90, 0.015),
-                   dtOO.dtPoint2(0.95, 0.008),
-                   #dtOO.dtPoint2(0.99, 0.001),
-                   dtOO.dtPoint2(1.00, 0.001),
-                ], 1
-            )(),
-            bladeShroudElementSize = scaOneD_scaCurve2dOneDPointConstruct(
-                [
-                   dtOO.dtPoint2(0.00, 0.001),
-                   #dtOO.dtPoint2(0.02, 0.002),
-                   dtOO.dtPoint2(0.05, 0.008),
-                   dtOO.dtPoint2(0.10, 0.015),
-                   dtOO.dtPoint2(0.40, 0.015),
-                   dtOO.dtPoint2(0.45, 0.003),
-                   dtOO.dtPoint2(0.50, 0.002),
-                   dtOO.dtPoint2(0.55, 0.003),
-                   dtOO.dtPoint2(0.60, 0.015),
-                   dtOO.dtPoint2(0.90, 0.015),
-                   dtOO.dtPoint2(0.95, 0.008),
-                   #dtOO.dtPoint2(0.99, 0.001),
-                   dtOO.dtPoint2(1.00, 0.001),
-                ], 1
-            )(),
-            bladeHubElementScale = 0.4,
-            bladeShroudElementScale = 0.4,
-            setBladeNE = "hub",
-            #setBladeNE = "shroud",
+            bladeHubElementSize = configB["bladeHubElementSize"],
+            bladeShroudElementSize = configB["bladeShroudElementSize"],
+            bladeHubElementScale = configB["bladeShroudElementScale"],
+            bladeShroudElementScale = configB["bladeShroudElementScale"],
+            #setBladeNE = "hub",
+            setBladeNE = "shroud",
             charLengthMax=0.03,
             charLengthMin=0.015,
             meshTEBlocks = not(tERounded),
