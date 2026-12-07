@@ -135,6 +135,11 @@ class ConfigExtInterf():
         #    "adjustRadius" : False,
         #    "orientation" : -1,
         #}
+        
+        from dtOOPythonApp.builder import (
+            scaOneD_scaCurve2dOneDPointConstruct
+        )
+
 
         # Straight Guide Vane Configuration
         self.configGuideVane = {
@@ -157,7 +162,43 @@ class ConfigExtInterf():
             "u_te" : [1.00],
 
             "orientation" : -1,
+            "splits" : [
+                ([0.00, 0.015], np.pi/180 * 125),
+                ([0.015, 0.03], np.pi/180 * 107.5),
+                [0.03, 0.175],
+                #[0.10, 0.25],
+                [0.175, 0.45],
+                [0.45, 0.55],
+                [0.55, 0.825],
+                ([0.825, 0.97], np.pi/180 * 72.5),
+                ([0.97, 0.985], np.pi/180 * 55),
+                [0.985, 1.00],
+            ],
+            "nMeanplaneBlocks" : 3,
+            "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.001),
+                   dtOO.dtPoint2(0.01, 0.001),
+                   dtOO.dtPoint2(0.03, 0.003),
+                   dtOO.dtPoint2(0.10, 0.015),
+                   dtOO.dtPoint2(0.40, 0.015),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.015),
+                   dtOO.dtPoint2(0.90, 0.015),
+                   dtOO.dtPoint2(0.97, 0.003),
+                   dtOO.dtPoint2(0.99, 0.001),
+                   dtOO.dtPoint2(1.00, 0.001),
+                ], 1
+            )(),
+            "bladeShroudElementSize" : None,
+            "bladeHubElementScale" : 0.3,
+            "bladeShroudElementScale" : None,
         }
+        self.configGuideVane["bladeShroudElementSize"] = self.configGuideVane["bladeHubElementSize"]
+        self.configGuideVane["bladeShroudElementScale"] = self.configGuideVane["bladeHubElementScale"]
+
         # Case - Fitted to blade
         self.configRunner = {
             "label" : "ru",
@@ -210,7 +251,105 @@ class ConfigExtInterf():
 
             "adjustRadius" : True,
             "orientation" : 1,
-
+            "splits" : [
+                ([0.00, 0.015], np.pi/180 * 100),
+                ([0.015, 0.1], np.pi/180 * 90),
+                [0.1, 0.2],
+                #[0.10, 0.25],
+                [0.2, 0.45],
+                [0.45, 0.55],
+                [0.55, 0.80],
+                ([0.80, 0.90], np.pi/180 * 80),
+                ([0.90, 0.985], np.pi/180 * 70),
+                [0.985, 1.00],
+            ],
+            "nMeanplaneBlocks" : 3,
+            "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.002),
+                   dtOO.dtPoint2(0.01, 0.003),
+                   dtOO.dtPoint2(0.10, 0.008),
+                   #dtOO.dtPoint2(0.10, 0.015),
+                   dtOO.dtPoint2(0.40, 0.015),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.015),
+                   #dtOO.dtPoint2(0.90, 0.015),
+                   dtOO.dtPoint2(0.90, 0.008),
+                   dtOO.dtPoint2(0.99, 0.003),
+                   dtOO.dtPoint2(1.00, 0.002),
+                ], 1
+            )(),
+            "bladeShroudElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.001),
+                   dtOO.dtPoint2(0.01, 0.004),
+                   dtOO.dtPoint2(0.10, 0.008),
+                   #dtOO.dtPoint2(0.10, 0.015),
+                   dtOO.dtPoint2(0.40, 0.015),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.015),
+                   #dtOO.dtPoint2(0.90, 0.015),
+                   dtOO.dtPoint2(0.90, 0.008),
+                   dtOO.dtPoint2(0.99, 0.002),
+                   dtOO.dtPoint2(1.00, 0.001),
+                ], 1
+            )(),
+            "bladeHubElementScale" : 0.3,
+            "bladeShroudElementScale" : 0.2,
+            #"splits" : [
+            #    ([0.00, 0.01], np.pi/180 * 125),
+            #    #([0.01, 0.02], np.pi/180 * 107.5),
+            #    ([0.01, 0.05], np.pi/180 * 100),
+            #    [0.05, 0.35],
+            #    [0.35, 0.45],
+            #    [0.45, 0.55],
+            #    [0.55, 0.65],
+            #    ([0.65, 0.95], np.pi/180 * 80),
+            #    #([0.95, 0.98], np.pi/180 * 72.5),
+            #    ([0.95, 0.99], np.pi/180 * 55),
+            #    [0.99, 1.00],
+            #],
+            #"nMeanplaneBlocks" : 3,
+            #"bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+            #    [
+            #       dtOO.dtPoint2(0.00, 0.001),
+            #       #dtOO.dtPoint2(0.02, 0.002),
+            #       dtOO.dtPoint2(0.05, 0.008),
+            #       dtOO.dtPoint2(0.10, 0.015),
+            #       dtOO.dtPoint2(0.40, 0.015),
+            #       dtOO.dtPoint2(0.45, 0.003),
+            #       dtOO.dtPoint2(0.50, 0.002),
+            #       dtOO.dtPoint2(0.55, 0.003),
+            #       dtOO.dtPoint2(0.60, 0.015),
+            #       dtOO.dtPoint2(0.90, 0.015),
+            #       dtOO.dtPoint2(0.95, 0.008),
+            #       #dtOO.dtPoint2(0.99, 0.001),
+            #       dtOO.dtPoint2(1.00, 0.001),
+            #    ], 1
+            #)(),
+            #"bladeShroudElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+            #    [
+            #       dtOO.dtPoint2(0.00, 0.001),
+            #       #dtOO.dtPoint2(0.02, 0.002),
+            #       dtOO.dtPoint2(0.05, 0.008),
+            #       dtOO.dtPoint2(0.10, 0.015),
+            #       dtOO.dtPoint2(0.40, 0.015),
+            #       dtOO.dtPoint2(0.45, 0.003),
+            #       dtOO.dtPoint2(0.50, 0.002),
+            #       dtOO.dtPoint2(0.55, 0.003),
+            #       dtOO.dtPoint2(0.60, 0.015),
+            #       dtOO.dtPoint2(0.90, 0.015),
+            #       dtOO.dtPoint2(0.95, 0.008),
+            #       #dtOO.dtPoint2(0.99, 0.001),
+            #       dtOO.dtPoint2(1.00, 0.001),
+            #    ], 1
+            #)(),
+            #"bladeHubElementScale" : 0.4,
+            #"bladeShroudElementScale" : 0.4,
         }
         ## Case: of_ExtInterf_0
         #self.configRunner = {
@@ -501,8 +640,8 @@ def run(*args, **kwargs):
     generate = radMeridional.radMeridional()
 
     generate.createMeridional(configM, hubCurves, shroudCurves)
-    #generate.createBlade(configGV)
-    generate.createBlade(configRu)
+    generate.createBlade(configGV)
+    #generate.createBlade(configRu)
 
     cc = generate.getContainer()
     
@@ -514,7 +653,10 @@ def run(*args, **kwargs):
     #rr.Show( rr.Find( "debug_mpCurveHub", True), "mpCurveHub" )
     #rr.Show( rr.Find( "debug_mpCurveShr", True), "mpCurveShr" )
     #rr.Show( rr.Find( "gv_meanplane", True), "gv_meanplane" )
-    #rr.Show( rr.Find( "xyz_gv_blade", True), "xyz_gv_blade" )
+    rr.Show( rr.Find( "xyz_gv_blade", True), "xyz_gv_blade" )
+    rr.Show( rr.Find( "xyz_gv_meshBlock_.*", True), "xyz_gv_meshBlock_" )
+    #rr.Show( rr.Find( "xyz_ru_blade", True), "xyz_ru_blade" )
+    #rr.Show( rr.Find( "xyz_ru_meshBlock_.*", True), "xyz_ru_meshBlock_" )
     
     #bV = cc.cptr_bV()
     
@@ -538,11 +680,11 @@ if __name__ == "__main__":
     
     generate.createMeridional(configM, hubCurves, shroudCurves)
     #generate.createLayerRegion(configL)
-    generate.createBlade(configGV)
+    #generate.createBlade(configGV)
     generate.createBlade(configRu)
     
     container = generate.getContainer()
-    #bV = container.cptr_bV()
+    bV = container.cptr_bV()
      
     #container = generate.getContainer()
     #from dtOOPythonApp.tools import dtOO2OCC
@@ -568,13 +710,13 @@ if __name__ == "__main__":
     #  "interface.stp"
     #)
     
-    #bV["ru_mesh"].makeGrid()
+    bV["ru_mesh"].makeGrid()
     #bV["gv_mesh"].makeGrid()
-    #bV["meshLayers"].makeGrid()
+    ##bV["meshLayers"].makeGrid()
 
-    stateLbl = "testCase"
+    stateLbl = "meshBlockTupl"
     indiv = "0"
     
-    createOFCase(container, stateLbl, indiv, 0.36)
+    #createOFCase(container, stateLbl, indiv, 0.36)
 
     # ------------------- EOF ------------------- #
