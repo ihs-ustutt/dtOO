@@ -1,4 +1,7 @@
 import foamlib
+import copy
+import shutil
+from pathlib import Path
 
 import logging
 logging.basicConfig(
@@ -12,65 +15,172 @@ from pyDtOO import *
 
 import matplotlib.pyplot as plt
 import numpy as np
-import re
 import sys
 
-#n_cores = sys.argv[1]
-#case_name = sys.argv[2]
-#
-#print(str(n_cores))
-#print(case_name)
-#
-#_case = './'+case_name+'/'
-_case = './of_fittedBlade_0/'
+n_cores = sys.argv[1]
+case_name = sys.argv[2]
+
+print(str(n_cores))
+print(case_name)
+
+_case = './'+case_name+'/'
+#_case = './of_testState_template/'
 _safe_case = re.sub(r'[\\/:\*\?"<>|]', '_', _case)
 
 fc = foamlib.FoamCase( _case )
-#if True:
-if False:
-  fc.decompose_par_dict['method'] = 'metis'
-  fc.decompose_par_dict['numberOfSubdomains'] = int(n_cores)
-   
-  fc.turbulence_properties["RAS"]["turbulence"] = False
-  fc.fv_schemes['gradSchemes']['none'] = ('cellLimited', 'Gauss', 'linear', 0.33)
-  fc.fv_schemes['gradSchemes']['grad(p)'] = ('cellLimited', 'Gauss', 'linear', 0.33)
-  fc.fv_schemes['gradSchemes']['grad(U)'] = ('cellLimited', 'Gauss', 'linear', 0.33)
-  fc.fv_schemes['divSchemes']['div(phi,U)'] = \
+if True:
+#if False:
+    
+    # Create an object of the separator calculation
+    mp = dtMeanplaneSeparator(
+        case = _case,
+        debug = True
+    )
+
+    for reg in [
+        ("gv_mesh", "Z"),
+        ("ru_mesh", "R")
+    ]:
+        # Get separators for mixing plane averaging
+        mp.defineManualMixingplane(
+            regionName=reg[0],
+            planes=40,
+            planesBl=15,
+            stackAxis=reg[1],
+        )
+
+    #
+    # Laminar Simulation Settings
+    #
+
+    fc.turbulence_properties["RAS"]["turbulence"] = False
+
+    #
+    # Decomposition 
+    #
+    fc.decompose_par_dict['method'] = 'metis'
+    fc.decompose_par_dict['numberOfSubdomains'] = int(n_cores)
+
+
+    #
+    # Control dict entries
+    #
+    fc.control_dict['DebugSwitches'] = {
+        'mixingInterfacePatch': 2
+    }
+
+    fc.control_dict['writeInterval'] = 100
+    fc.control_dict['endTime'] = 500
+
+    # make the of-files modifiable during runtime
+    fc.control_dict['runTimeModifiable'] = True
+
+    # create a function which exchanges fvSolution with a modified file
+    # at a specific runtime
+    ## fileToUpdate: fvSolution   -> simulation starts with these settings
+    ## timeVsFile: [
+    ##    Time,           -> time where settings are changed,
+    ##    "Path/To/File"  -> file which has new settings which will be written to fileToUpdate
+    ## ]
+    fc.control_dict['functions']['updateFvSolution'] = {
+        'type': 'timeActivatedFileUpdate',
+        'libs': ['utilityFunctionObjects'],
+        'writeControl': 'timeStep',
+        'writeInterval': 1,
+        'fileToUpdate': '"$FOAM_CASE/system/fvSolution"',   
+        'timeVsFile': [
+            [600, '"$FOAM_CASE/system/fvSolution.update"']
+        ]
+    }
+
+    ## create a runtime control function
+    ## simulation stops when the specified value reaches tolerance within window 
+    #fc.control_dict['functions']['stopOnConvergence'] = {
+    #    'type': 'runTimeControl',
+    #    'libs': ['utilityFunctionObjects'],
+    #    'conditions': {
+    #        'convergenceCheck' : {
+    #            'type': 'average',
+    #            'functionObject': 'F_ru_mesh_blade',
+    #            'fields': ['moment'],
+    #            'dataFile': '"$FOAM_CASE/postProcessing/F_ru_mesh_blade/500/moment.dat"',
+    #            'component': 2,
+    #            'tolerance': 100,
+    #            'window': 100,
+    #            'windowType': 'exact',
+    #        }
+    #    }
+    #}
+
+    #
+    # fvSchemes
+    #
+    fc.fv_schemes['gradSchemes']['none'] = ('cellLimited', 'Gauss', 'linear', 0.33)
+    fc.fv_schemes['gradSchemes']['grad(p)'] = ('cellLimited', 'Gauss', 'linear', 0.33)
+    fc.fv_schemes['gradSchemes']['grad(U)'] = ('cellLimited', 'Gauss', 'linear', 0.33)
+    fc.fv_schemes['divSchemes']['div(phi,U)'] = \
     ('Gauss', 'linearUpwind', 'cellLimited', 'Gauss', 'linear', 0.33)
-  fc.fv_schemes["mixingInterface"] = {
+    fc.fv_schemes["mixingInterface"] = {
         "U": "consistentAveraging",
         "p": "consistentAveraging",
         "k": "fluxAveraging",
         "epsilon": "fluxAveraging",
         "omega": "fluxAveraging"
-      }
-  fc.fv_solution["relaxationFactors"] = {
-        "p": 0.2,
+    }
+
+    #
+    # fvSolution -> settings with which the simulation starts
+    #
+    fc.fv_solution["relaxationFactors"] = {
+        "p": 0.4,
         "U": 0.4,
         "k": 0.6,
         "epsilon": 0.6,
         "omega": 0.6
-      }
-  fc.fv_solution["SIMPLE"] = {
+    }
+    fc.fv_solution["SIMPLE"] = {
         "nNonOrthogonalCorrectors": 20,
+        #"residualControl": {
+        #    "p": 1e-6,
+        #    "U": 1e-6,
+        #    "k": 1e-6,
+        #    "omega": 1e-6,
+        #},
         #"consistent": "yes"
-      }
- 
-  fc.control_dict['DebugSwitches'] = {
-          'mixingInterfacePolyPatch': 2
-        }
-  fc.control_dict['writeInterval'] = 100
-  fc.control_dict['endTime'] = 500
-  fc.run()
-  
-  fc.control_dict['endTime'] = 2000
-  fc.control_dict['writeInterval'] = 100
-  #fc.control_dict['purgeWrite'] = 10
-  fc.turbulence_properties["RAS"]["turbulence"] = True
-  
-  fc.run()
-  
-fc.run(["reconstructPar", '-time', '500,2000'])
+    }
+
+    #
+    # fvSolution.update -> file which will update fvSolution as specified in 'timeVsFile'
+    #
+    # copy the fvSolution file
+    source = Path(_case) / "system" / "fvSolution"
+    target = Path(_case) / "system" / "fvSolution.update"
+    shutil.copy2(source, target)
+
+    # open the copy with foamlib and edit the values
+    fv_orthogonal = foamlib.FoamFile(target)
+    with fv_orthogonal as f:
+      f["SIMPLE"]["nNonOrthogonalCorrectors"] = 5
+
+    # run the laminar simulation
+    fc.run()
+    fc.run(["reconstructPar", "-latestTime"])
+
+    ##
+    ## Turbulent Simulation Settings
+    ##
+
+    fc.control_dict['endTime'] = 2000
+    fc.control_dict['writeInterval'] = 500
+    #fc.control_dict['purgeWrite'] = 10
+    fc.turbulence_properties["RAS"]["turbulence"] = True
+
+    # run the turbulent simulation
+
+    fc.run()
+#fc.run(["reconstructPar"])
+fc.run(["reconstructPar", "-latestTime"])
+#fc.run(["reconstructPar", '-time', '500,2000'])
 
 _omega = np.abs(
   foamlib.FoamFile(fc.path/'constant/MRFProperties')['MRF_ru_mesh']['omega']
@@ -86,8 +196,8 @@ for var in ["U", "U:Transformed", "p",]:
         ]:
     fc.run(["patchToCsv", var, patch])
 
-#_time = fc[-1].name
-_time = "2000"
+_time = fc[-1].name
+#_time = "2000"
 
 #patchToCsv U ru_mesh_outlet
 UTrans_gv_in = dtAverageValueField(dtCylField(_case+"gv_mesh_inlet_U:Transformed_"+_time+".csv").Read(), 10, 10, 10)
@@ -157,21 +267,6 @@ ax.grid(True)
 #ax.grid(True)
 
 
-pT_gv_in = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_gv_mesh_inlet").Read(pattern={"*.dat": ":,1:"}) )
-pT_gv_out = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_gv_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) )
-pT_ru_in = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_ru_mesh_inlet").Read(pattern={"*.dat": ":,1:"}) )
-pT_ru_out = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_ru_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) )
-#pT_ml_in = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_meshLayers_inlet").Read(pattern={"*.dat": ":,1:"}) )
-#pT_ml_out = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_meshLayers_outlet").Read(pattern={"*.dat": ":,1:"}) )
-pT_dt_in = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_dt_mesh_inlet").Read(pattern={"*.dat": ":,1:"}) )
-pT_dt_out = dtScalarDeveloping( dtDeveloping(_case+"postProcessing/PT_dt_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) )
-dh_gv0 = (pT_gv_out.MeanLast(10) - pT_gv_in.MeanLast(10))/_g
-dh_ru0 = (pT_ru_out.MeanLast(10) - pT_ru_in.MeanLast(10))/_g
-#dh_ml0 = (pT_ml_out.MeanLast(10) - pT_ml_in.MeanLast(10))/_g
-dh_dt0 = (pT_dt_out.MeanLast(10) - pT_dt_in.MeanLast(10))/_g
-dh = dh_gv0 + dh_ru0 + dh_dt0
-F = dtForceDeveloping( dtDeveloping(_case+"postProcessing/F_ru_mesh_blade").Read(pattern={'force.dat' : ':,4:10', 'moment.dat' : ':,4:10', '*.*' : ''}) )
-
 print("pT_ru_in = ", pT_ru_in.MeanLast(1))
 print("pT_ru_out = ", pT_ru_out.MeanLast(1))
 pt_globIn = pT_gv_in.MeanLast(10)
@@ -195,7 +290,7 @@ p_gv_out = dtValueField(dtField(_case+"gv_mesh_outlet_p_"+_time+".csv").Read())
 Q_gv = np.abs(p_gv_in.IntQ())
 
 h_tot_gv_in = (p_gv_in.IntValueQ() / _g + U_gv_in.IntMagSquareQ() / (2.*_g))/Q_gv
-print("h_tot_gv_in = %f" % h_tot_gv_in)
+print("h_tot_gv_in = %f" % h_tot_gv_in[0])
 #h_tot_ru_out = (p_ru_out.IntValueQ() / _g + U_ru_out.IntMagSquareQ() / (2.*_g))/Q
 
 U_ru_in = dtValueField(dtField(_case+"ru_mesh_inlet_U_"+_time+".csv").Read())
@@ -216,19 +311,19 @@ print("p_ru_in.IntValueQ() = ", p_ru_in.IntValueQ())
 print("U_ru_in.IntMagSquareQ() = ", U_ru_in.IntMagSquareQ())
 print("p_ru_out.IntValueQ() = ", p_ru_out.IntValueQ())
 print("U_ru_out.IntMagSquareQ() = ", U_ru_out.IntMagSquareQ())
-print("h_tot_ru_in = %f" % h_tot_ru_in)
-print("h_tot_ru_out = %f" % h_tot_ru_out)
+print("h_tot_ru_in = %f" % h_tot_ru_in[0])
+print("h_tot_ru_out = %f" % h_tot_ru_out[0])
 
 dh_ru = (h_tot_ru_out - h_tot_ru_in)
 M_z = F.MomentMeanLast(100)[2]
 
 print("M_z = %f" % M_z)
 print("_omega = %f" % _omega)
-print("dh_ru = %f" % dh_ru)
+print("dh_ru = %f" % dh_ru[0])
 print("Q_ru = %f" % Q_ru)
 
 eta = M_z * _omega / (_rho*_g*dh_ru*Q_ru)
-print("eta = %f" % eta)
+print("eta = %f" % eta[0])
 
 fig.text(0.5, 0.02, 
          f"""Pressure: $p_{{T,GV,in}}$ = {pt_globIn:.2f}, $p_{{T,DT,out}}$ = {pt_globOut:.2f}, $dh$ = {dh:.2f} m
@@ -243,47 +338,3 @@ fig.suptitle("Case: "+_case)
 plt.tight_layout(rect=[0, 0.15, 1, 1])
 plt.savefig(f"./ofCase_eval/eval_{_safe_case}.png")
 plt.close()
-
-
-#try:
-#  #
-#  # Read data from ``postProcessing`` folder
-#  #
-#  Q_ru_dev = dtScalarDeveloping(
-#    dtDeveloping(str(fc.path/'postProcessing/Q_ru_in/100')).Read()
-#  )
-#  pIn_ru_dev = dtScalarDeveloping(
-#    dtDeveloping(str(fc.path/'postProcessing/ptot_ru_in/100')).Read()
-#  )
-#  pOut_ru_dev = dtScalarDeveloping(
-#    dtDeveloping(str(fc.path/'postProcessing/ptot_ru_out/100')).Read()
-#  )
-#  Vcav_dev = dtScalarDeveloping(
-#    dtDeveloping(str(fc.path/'postProcessing/V_CAV/100')).Read()
-#  )
-#  F_dev = dtForceDeveloping(
-#    dtDeveloping(str(fc.path/'postProcessing/forces')).Read(
-#      {'force.dat' : ':,4:10', 'moment.dat' : ':,4:10', '*.*' : ''}
-#    )
-#  )
-#  #
-#  # Calculate power, head, efficiency, and cavitation volume; average
-#  # simulation results over 100 iterations
-#  #
-#  P[i] = F_dev.MomentMeanLast(100)[2] * omega
-#  dH[i] = (pOut_ru_dev.MeanLast(100) - pIn_ru_dev.MeanLast(100)) / 9.81
-#  eta[i] = P[i] / (1000. * 9.81 * dH[i] * Q_ru_dev.MeanLast(100) )
-#  Vcav[i] = Vcav_dev.MeanLast(100)
-#  #
-#  # Check if number of iterations reached and if it is a turbine not a
-#  # pump
-#  #
-#  if fc[-1].name != '1000':
-#    raise ValueError('Max number of iterations not reached.')
-#  if np.abs(eta[i]) > 1:
-#    raise ValueError('Pump detected.')
-##
-## Handle exceptions
-##
-#except Exception as e:
-#  logging.error('Catch exception : %s', e)
