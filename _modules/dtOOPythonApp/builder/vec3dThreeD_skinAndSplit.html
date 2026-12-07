@@ -97,6 +97,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">bSplineSurface_exchangeSurfaceConstructOCC</span> 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">vectorDtPoint3</span> 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">dtPoint3</span> 
+<span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">dtVector3</span> 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">vec3dCurveOneD</span> 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyticCurve</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyticFunction</span>
@@ -110,6 +111,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dtOOPythonSWIG</span><span class="w"> </span><span class="kn">import</span> <span class="n">dtOCCBSplineCurve</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 
 <div class="viewcode-block" id="vec3dThreeD_skinAndSplit">
@@ -305,7 +307,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span> <span class="o">=</span> <span class="n">vec3dSurfaceTwoD</span><span class="o">.</span><span class="n">MustDownCast</span><span class="p">(</span> <span class="n">aFOne</span> <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">aFTwo_</span> <span class="o">=</span> <span class="n">vec3dSurfaceTwoD</span><span class="o">.</span><span class="n">MustDownCast</span><span class="p">(</span> <span class="n">aFTwo</span> <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">=</span> <span class="n">splitDim</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">splits_</span> <span class="o">=</span> <span class="n">splits</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">splits_</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">angles_</span> <span class="o">=</span> <span class="p">[]</span>
         
         <span class="bp">self</span><span class="o">.</span><span class="n">thickness_</span> <span class="o">=</span> <span class="n">tEMeshBlockThickness</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">meanplaneFromBlocks_</span> <span class="o">=</span> <span class="n">meanplaneFromBlocks</span>
@@ -315,16 +318,48 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">thickness_</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">nMeanplaneBlocks_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nMeanplaneBlocks_</span> <span class="o">-</span> <span class="mi">1</span>
         
-        <span class="c1"># adjust splits to corresponding parameter space</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">normalOnHs_</span> <span class="o">=</span> <span class="n">dtVector3</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">normalOnHs_</span> <span class="o">=</span> <span class="n">dtVector3</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="c1">## adjust splits to corresponding parameter space</span>
+        <span class="c1">#if splits != [[]]:</span>
+        <span class="c1">#  for split in self.splits_:</span>
+        <span class="c1">#    cc = 0</span>
+        <span class="c1">#    if self.splitDim_ == 0:</span>
+        <span class="c1">#      split[0] = self.aFOne_.x_percent( split[0], 0.0 )[0]</span>
+        <span class="c1">#      split[1] = self.aFOne_.x_percent( split[1], 0.0 )[0]</span>
+        <span class="c1">#    elif self.splitDim_ == 1:</span>
+        <span class="c1">#      split[0] = self.aFOne_.x_percent( 0.0, split[0] )[1]</span>
+        <span class="c1">#      split[1] = self.aFOne_.x_percent( 0.0, split[1] )[1]</span>
+
+        <span class="c1"># unpacking split list.</span>
+        <span class="c1"># list entries can now be of the types: </span>
+        <span class="c1">#   list : [split0, split1]</span>
+        <span class="c1">#   tuple : ([split0, split1], targetAngle)</span>
         <span class="k">if</span> <span class="n">splits</span> <span class="o">!=</span> <span class="p">[[]]:</span>
-          <span class="k">for</span> <span class="n">split</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">splits_</span><span class="p">:</span>
-            <span class="n">cc</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-              <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span> <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.0</span> <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-              <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span> <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.0</span> <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-              <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
-              <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">split_entry</span> <span class="ow">in</span> <span class="n">splits</span><span class="p">:</span>
+                <span class="c1"># unpacking entry</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">split_entry</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+                    <span class="n">split</span><span class="p">,</span> <span class="n">angle</span> <span class="o">=</span> <span class="n">split_entry</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># if no angle is provided 90 degree are set</span>
+                    <span class="n">split</span> <span class="o">=</span> <span class="n">split_entry</span>
+                    <span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span>
+
+                <span class="n">cc</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">split0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span><span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">split1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span><span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">split0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">])[</span><span class="mi">1</span><span class="p">]</span>
+                    <span class="n">split1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aFOne_</span><span class="o">.</span><span class="n">x_percent</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">1</span><span class="p">]</span>
+                
+                <span class="bp">self</span><span class="o">.</span><span class="n">splits_</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">split0</span><span class="p">,</span> <span class="n">split1</span><span class="p">])</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">angles_</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">splits_</span> <span class="o">=</span> <span class="n">splits</span>
 
 <div class="viewcode-block" id="vec3dThreeD_skinAndSplit.build">
 <a class="viewcode-back" href="../../../api.html#dtOOPythonApp.builder.vec3dThreeD_skinAndSplit.vec3dThreeD_skinAndSplit.build">[docs]</a>
@@ -692,7 +727,7 @@
           <span class="c1"># splits are defined</span>
           <span class="c1">#</span>
           <span class="n">cc</span> <span class="o">=</span> <span class="mi">0</span>
-
+          
           <span class="c1">#</span>
           <span class="c1"># iterate over the split positions</span>
           <span class="c1">#</span>
@@ -720,19 +755,124 @@
             <span class="n">vh_aF</span><span class="o">.</span><span class="n">push_back</span><span class="p">((</span><span class="n">bladeSurf</span><span class="p">)</span><span class="o">.</span><span class="n">clone</span><span class="p">())</span>
             
             <span class="c1">#</span>
-            <span class="c1"># split the surrounding surface</span>
+            <span class="c1"># correct split positions on the blocks to reach 90 degree anfles</span>
             <span class="c1">#</span>
-            <span class="c1">#vh_aF.push_back( </span>
+            
+            <span class="c1"># set split postions for the blocks from splits or previously </span>
+            <span class="c1"># corrected postion</span>
+            <span class="k">if</span> <span class="n">cc</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">blockSplit0</span> <span class="o">=</span> <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span> 
+                <span class="n">blockSplit0</span> <span class="o">=</span> <span class="n">blockSplit1</span>
+            <span class="n">blockSplit1</span> <span class="o">=</span> <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            
+            <span class="c1"># target angle between blade tangent and extending edge</span>
+            <span class="c1">#targetAngle = -1*np.pi/2</span>
+            <span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1e-2</span>
+            
+            <span class="c1"># perturbation and number of iteration for newtons approximation</span>
+            <span class="n">eps</span> <span class="o">=</span> <span class="mf">1e-4</span>
+            <span class="n">maxDelta</span> <span class="o">=</span> <span class="mf">0.5</span>
+            <span class="n">maxIter</span> <span class="o">=</span> <span class="mi">20</span>
+            
+            <span class="c1"># list for calculated block split positions and resulting errors</span>
+            <span class="n">errorList</span> <span class="o">=</span> <span class="p">[]</span>
+            
+            <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Correcting mesh block splits for meshblock no. </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">cc</span><span class="p">)</span> <span class="p">)</span>
+
+            <span class="c1"># last besh block position is not corrected (always 100 percent TE)</span>
+            <span class="k">if</span> <span class="n">cc</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">splits_</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">iCorrect</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">maxIter</span><span class="p">):</span> 
+                    
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="c1"># calculate angle between tangential direction of blade at split position</span>
+                        <span class="c1"># and the edge direction from the blade split position to the current </span>
+                        <span class="c1"># mesh block split position</span>
+                        <span class="n">meanAngle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculateMeanAngle</span><span class="p">(</span>
+                                <span class="n">bladeSurf</span><span class="p">,</span> 
+                                <span class="n">blockSplit0</span><span class="p">,</span> 
+                                <span class="n">blockSplit1</span><span class="p">,</span> 
+                                <span class="n">cc</span><span class="p">,</span> 
+                                <span class="n">iCorrect</span>
+                            <span class="p">)</span>
+                        
+                        <span class="n">targetAngle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">angles_</span><span class="p">[</span><span class="n">cc</span><span class="p">]</span>
+                        <span class="n">error</span> <span class="o">=</span>  <span class="n">meanAngle</span> <span class="o">+</span> <span class="n">targetAngle</span>
+                        
+                        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                            <span class="s2">"Correction: </span><span class="si">%d</span><span class="s2"> | blockSplit1: </span><span class="si">%f</span><span class="s2"> | angle: </span><span class="si">%f</span><span class="s2"> deg | target: </span><span class="si">%f</span><span class="s2"> deg | error: </span><span class="si">%f</span><span class="s2"> deg"</span>
+                            <span class="o">%</span> <span class="p">(</span>
+                                <span class="n">iCorrect</span><span class="p">,</span>
+                                <span class="n">blockSplit1</span><span class="p">,</span>
+                                <span class="n">meanAngle</span> <span class="o">*</span> <span class="mi">180</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
+                                <span class="n">targetAngle</span> <span class="o">*</span> <span class="mi">180</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
+                                <span class="n">error</span> <span class="o">*</span> <span class="mi">180</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
+                            <span class="p">)</span>
+                        <span class="p">)</span>
+                        
+                        <span class="c1"># append error list</span>
+                        <span class="n">errorList</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">error</span><span class="p">,</span> <span class="n">blockSplit1</span><span class="p">])</span>
+                        
+                        <span class="c1"># check tolerance</span>
+                        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">tolerance</span><span class="p">:</span>
+                            <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Tolerance reached"</span><span class="p">)</span>
+                            <span class="k">break</span>
+                        
+                        <span class="c1"># calculate the mean angle with a slight pertuberation in the split position</span>
+                        <span class="n">meanAnglePerturbed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculateMeanAngle</span><span class="p">(</span>
+                                <span class="n">bladeSurf</span><span class="p">,</span> 
+                                <span class="n">blockSplit0</span><span class="p">,</span> 
+                                <span class="n">blockSplit1</span> <span class="o">+</span> <span class="n">eps</span><span class="p">,</span> 
+                                <span class="n">cc</span>
+                            <span class="p">)</span>
+                        
+                        <span class="c1"># derivative</span>
+                        <span class="n">derivative</span> <span class="o">=</span> <span class="p">(</span><span class="n">meanAnglePerturbed</span> <span class="o">-</span> <span class="n">meanAngle</span><span class="p">)</span> <span class="o">/</span> <span class="n">eps</span>
+                        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">derivative</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">:</span>
+                            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Derivative too small!"</span><span class="p">)</span>
+
+                        <span class="c1"># Newton correction</span>
+                        <span class="n">delta</span> <span class="o">=</span> <span class="o">-</span><span class="n">error</span> <span class="o">/</span> <span class="n">derivative</span>
+                        <span class="n">delta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="o">-</span><span class="n">maxDelta</span><span class="p">,</span> <span class="n">maxDelta</span><span class="p">)</span>
+
+                        <span class="c1"># Change split position</span>
+                        <span class="n">blockSplit1</span> <span class="o">+=</span> <span class="n">delta</span>
+
+                    <span class="k">except</span><span class="p">:</span>
+
+                        <span class="n">bestSplit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">errorList</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+
+                        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Best error: </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">bestSplit</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+                        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Corresponding split: </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">bestSplit</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+
+                        <span class="n">blockSplit1</span> <span class="o">=</span> <span class="n">bestSplit</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> 
+
+                        <span class="k">break</span>
+                    
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># using best split position if tolerance isnt reached</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Tolerance not reached in corrective iterations"</span><span class="p">)</span>
+                    
+                    <span class="n">bestSplit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">errorList</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Best error: </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">bestSplit</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Corresponding split: </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">bestSplit</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+
+                    <span class="n">blockSplit1</span> <span class="o">=</span> <span class="n">bestSplit</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> 
+            <span class="c1">#</span>
+            <span class="c1"># Splitting surrounding surface according to corrected split position</span>
+            <span class="c1">#</span>
             <span class="n">blockSurf</span> <span class="o">=</span> <span class="n">vec3dSurfaceTwoD</span><span class="p">(</span>
                 <span class="n">bSplineSurface_bSplineSurfaceSplitConstructOCC</span><span class="p">(</span>
                   <span class="bp">self</span><span class="o">.</span><span class="n">aFTwo_</span><span class="o">.</span><span class="n">constPtrDtSurface</span><span class="p">(),</span> 
                   <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span><span class="p">,</span> 
-                  <span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> 
-                  <span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                  <span class="n">blockSplit0</span><span class="p">,</span> 
+                  <span class="n">blockSplit1</span>
                 <span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-            <span class="p">)</span>  
+            <span class="p">)</span>
+
             <span class="n">vh_aF</span><span class="o">.</span><span class="n">push_back</span><span class="p">((</span><span class="n">blockSurf</span><span class="p">)</span><span class="o">.</span><span class="n">clone</span><span class="p">())</span>
-            
+
             <span class="c1">#</span>
             <span class="c1"># skin the split surfaces to create the mesh block volume</span>
             <span class="c1">#</span>
@@ -900,7 +1040,107 @@
              
         <span class="k">return</span></div>
 
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculateMeanAngle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bladeSurf</span><span class="p">,</span> <span class="n">split0</span><span class="p">,</span> <span class="n">split1</span><span class="p">,</span> <span class="n">cc</span><span class="p">,</span> <span class="n">iC</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        
+        <span class="n">dtBladeSurf</span> <span class="o">=</span> <span class="n">bladeSurf</span><span class="o">.</span><span class="n">constPtrDtSurface</span><span class="p">()</span>
+        
+        <span class="c1">#</span>
+        <span class="c1"># split the surrounding surface</span>
+        <span class="c1">#</span>
+        <span class="n">blockSurf</span> <span class="o">=</span> <span class="n">vec3dSurfaceTwoD</span><span class="p">(</span>
+            <span class="n">bSplineSurface_bSplineSurfaceSplitConstructOCC</span><span class="p">(</span>
+              <span class="bp">self</span><span class="o">.</span><span class="n">aFTwo_</span><span class="o">.</span><span class="n">constPtrDtSurface</span><span class="p">(),</span> 
+              <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span><span class="p">,</span> 
+              <span class="n">split0</span><span class="p">,</span> 
+              <span class="n">split1</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="n">dtBlockSurf</span> <span class="o">=</span> <span class="n">blockSurf</span><span class="o">.</span><span class="n">constPtrDtSurface</span><span class="p">()</span>
+        
+        <span class="c1"># list for hub and shroud angles</span>
+        <span class="n">angles_hs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
+        <span class="c1"># iterate over hub and shroud</span>
+        <span class="k">for</span> <span class="n">hs</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+            
+            <span class="c1"># according to split dimension</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="c1"># calculate tangent vector of the blade at the blade split position</span>
+                <span class="n">tangVec</span> <span class="o">=</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">firstDerU</span><span class="p">(</span>
+                    <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">maxU</span><span class="p">(),</span>
+                    <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">v_vPercent</span><span class="p">(</span><span class="n">hs</span><span class="p">)</span>
+                <span class="p">)</span>
+                
+                <span class="c1"># calculate the point of the blade split position and the point</span>
+                <span class="c1"># of the current block split position</span>
+                <span class="n">bladeP</span> <span class="o">=</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">hs</span><span class="p">)</span>
+                <span class="n">blockP</span> <span class="o">=</span> <span class="n">dtBlockSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">hs</span><span class="p">)</span>
+            
+            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">splitDim_</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">tangVec</span> <span class="o">=</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">firstDerV</span><span class="p">(</span>
+                    <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">u_uPercent</span><span class="p">(</span><span class="n">hs</span><span class="p">),</span>
+                    <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">maxV</span><span class="p">()</span>
+                <span class="p">)</span>
+                
+                <span class="n">bladeP</span> <span class="o">=</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="n">hs</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">blockP</span> <span class="o">=</span> <span class="n">dtBlockSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="n">hs</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+            
+            <span class="n">tangVec</span> <span class="o">=</span> <span class="n">dtLinearAlgebra</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">tangVec</span><span class="p">)</span> 
+            
+            <span class="c1"># vector extending from blade split to block split</span>
+            <span class="n">blade2BlockVec</span> <span class="o">=</span> <span class="n">dtLinearAlgebra</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span>
+                <span class="n">dtVector3</span><span class="p">(</span>
+                    <span class="n">blockP</span><span class="o">.</span><span class="n">x</span><span class="p">()</span> <span class="o">-</span> <span class="n">bladeP</span><span class="o">.</span><span class="n">x</span><span class="p">(),</span>
+                    <span class="n">blockP</span><span class="o">.</span><span class="n">y</span><span class="p">()</span> <span class="o">-</span> <span class="n">bladeP</span><span class="o">.</span><span class="n">y</span><span class="p">(),</span>
+                    <span class="n">blockP</span><span class="o">.</span><span class="n">z</span><span class="p">()</span> <span class="o">-</span> <span class="n">bladeP</span><span class="o">.</span><span class="n">z</span><span class="p">()</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+             
+            <span class="c1"># calculate the signed angle between the two vectors</span>
+            <span class="n">sin_theta</span> <span class="o">=</span> <span class="n">dtLinearAlgebra</span><span class="o">.</span><span class="n">dotProduct</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">normalOnHs_</span><span class="p">,</span>
+                <span class="n">dtLinearAlgebra</span><span class="o">.</span><span class="n">crossProduct</span><span class="p">(</span>
+                    <span class="n">tangVec</span><span class="p">,</span>
+                    <span class="n">blade2BlockVec</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">cos_theta</span> <span class="o">=</span> <span class="n">dtLinearAlgebra</span><span class="o">.</span><span class="n">dotProduct</span><span class="p">(</span>
+                <span class="n">tangVec</span><span class="p">,</span>
+                <span class="n">blade2BlockVec</span>
+            <span class="p">)</span>
+            
+            <span class="n">angles_hs</span><span class="p">[</span><span class="n">hs</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">sin_theta</span><span class="p">,</span> <span class="n">cos_theta</span><span class="p">)</span> 
+            
+            <span class="c1"># useful debugging plots</span>
+            <span class="k">if</span> <span class="n">iC</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">iC</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="c1"># Debug statement to plot tangents</span>
+                    <span class="n">tangent</span> <span class="o">=</span> <span class="n">bSplineCurve_pointConstructOCC</span><span class="p">(</span>
+                        <span class="n">vectorDtPoint3</span><span class="p">()</span>
+                          <span class="o">&lt;&lt;</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">hs</span><span class="p">)</span>
+                          <span class="o">&lt;&lt;</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">hs</span><span class="p">)</span> <span class="o">+</span> <span class="n">tangVec</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">,</span>
+                        <span class="mi">1</span>
+                    <span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                    <span class="n">tC</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">vec3dCurveOneD</span><span class="p">(</span> <span class="n">tangent</span> <span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_</span> <span class="o">+</span> <span class="s2">"tangent_hs"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">hs</span><span class="p">)</span><span class="o">+</span><span class="s2">"_block"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">cc</span><span class="p">)</span><span class="o">+</span><span class="s2">"_correct"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">iC</span><span class="p">)</span>
+                    <span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">appendAnalyticFunction</span><span class="p">(</span><span class="n">tC</span><span class="p">)</span>
+                <span class="c1"># Debug statement to plot block edges</span>
+                <span class="n">b2bEdge</span> <span class="o">=</span> <span class="n">bSplineCurve_pointConstructOCC</span><span class="p">(</span>
+                    <span class="n">vectorDtPoint3</span><span class="p">()</span>
+                      <span class="o">&lt;&lt;</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">hs</span><span class="p">)</span>
+                      <span class="o">&lt;&lt;</span> <span class="n">dtBladeSurf</span><span class="o">.</span><span class="n">getPointPercent3d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">hs</span><span class="p">)</span> <span class="o">+</span> <span class="n">blade2BlockVec</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">,</span>
+                    <span class="mi">1</span>
+                <span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                <span class="n">nC</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">vec3dCurveOneD</span><span class="p">(</span> <span class="n">b2bEdge</span> <span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_</span> <span class="o">+</span> <span class="s2">"b2b_hs"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">hs</span><span class="p">)</span><span class="o">+</span><span class="s2">"_block"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">cc</span><span class="p">)</span><span class="o">+</span><span class="s2">"_correct"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">iC</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">appendAnalyticFunction</span><span class="p">(</span><span class="n">nC</span><span class="p">)</span>
+        
+        <span class="c1"># return the mean between the hub and shround angles</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">angles_hs</span><span class="p">)</span>
+    
     <span class="c1">#</span>
     <span class="c1"># Extracts the necessary curves and their offsets for the generation of the trailing edge meshBlocks</span>
     <span class="c1">#  and the generation of the meanplane curves</span>

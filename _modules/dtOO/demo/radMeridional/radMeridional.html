@@ -402,6 +402,10 @@
 <span class="sd">    orientation of the blade in the regular channel. If the blade extends in the </span>
 <span class="sd">    positive u-direction of the regular channel, it is set to ``1``. If the blade</span>
 <span class="sd">    extends in the negative u-direction this value has to be set to ``-1``.</span>
+<span class="sd">    </span>
+<span class="sd">    &gt;&gt;&gt; from dtOOPythonApp.builder import (</span>
+<span class="sd">    ...     scaOneD_scaCurve2dOneDPointConstruct</span>
+<span class="sd">    ... )</span>
 
 <span class="sd">    &gt;&gt;&gt; configGuideVane = {</span>
 <span class="sd">    ...     "label" : "gv",</span>
@@ -423,6 +427,29 @@
 <span class="sd">    ...     "u_mid" : [0.20],</span>
 <span class="sd">    ...     "t_te" : [0.01],</span>
 <span class="sd">    ...     "u_te" : [0.80],</span>
+<span class="sd">    ... </span>
+<span class="sd">    ...     "nMeanplaneBlocks" : 3,</span>
+<span class="sd">    ...     "splits" : [</span>
+<span class="sd">    ...         ([0.00, 0.015], np.pi/180 * 100),</span>
+<span class="sd">    ...         ([0.015, 0.1], np.pi/180 * 90),</span>
+<span class="sd">    ...         [0.1, 0.2],</span>
+<span class="sd">    ...         [0.2, 0.45],</span>
+<span class="sd">    ...         [0.45, 0.55],</span>
+<span class="sd">    ...         [0.55, 0.80],</span>
+<span class="sd">    ...         ([0.80, 0.90], np.pi/180 * 85),</span>
+<span class="sd">    ...         ([0.90, 0.985], np.pi/180 * 80),</span>
+<span class="sd">    ...         [0.985, 1.00],</span>
+<span class="sd">    ...     ],</span>
+<span class="sd">    ...     "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(</span>
+<span class="sd">    ...         [</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.00, 0.04),</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.45, 0.007),</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.50, 0.007),</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.55, 0.007),</span>
+<span class="sd">    ...             dtOO.dtPoint2(1.00, 0.04),</span>
+<span class="sd">    ...         ], 1</span>
+<span class="sd">    ...     )(),</span>
+<span class="sd">    ...     "bladeHubElementScale" : 0.3,</span>
 <span class="sd">    ... </span>
 <span class="sd">    ...     "adjustRadius" : False,</span>
 <span class="sd">    ...     "orientation" : -1,</span>
@@ -492,6 +519,30 @@
 <span class="sd">    ...     "u_mid" : [0.50],</span>
 <span class="sd">    ...     "t_te" : [0.02],</span>
 <span class="sd">    ...     "u_te" : [0.80],</span>
+<span class="sd">    ... </span>
+<span class="sd">    ...     "nMeanplaneBlocks" : 3,</span>
+<span class="sd">    ...     "splits" : [</span>
+<span class="sd">    ...         ([0.00, 0.015], np.pi/180 * 100),</span>
+<span class="sd">    ...         ([0.015, 0.1], np.pi/180 * 90),</span>
+<span class="sd">    ...         [0.1, 0.2],</span>
+<span class="sd">    ...         [0.2, 0.45],</span>
+<span class="sd">    ...         [0.45, 0.55],</span>
+<span class="sd">    ...         [0.55, 0.80],</span>
+<span class="sd">    ...         ([0.80, 0.90], np.pi/180 * 85),</span>
+<span class="sd">    ...         ([0.90, 0.985], np.pi/180 * 80),</span>
+<span class="sd">    ...         [0.985, 1.00],</span>
+<span class="sd">    ...     ],</span>
+<span class="sd">    ...     "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(</span>
+<span class="sd">    ...         [</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.00, 0.04),</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.45, 0.007),</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.50, 0.007),</span>
+<span class="sd">    ...             dtOO.dtPoint2(0.55, 0.007),</span>
+<span class="sd">    ...             dtOO.dtPoint2(1.00, 0.04),</span>
+<span class="sd">    ...         ], 1</span>
+<span class="sd">    ...     )(),</span>
+<span class="sd">    ...     "bladeHubElementScale" : 0.3,</span>
+<span class="sd">    ... </span>
 <span class="sd">    ...     "adjustRadius" : True,</span>
 <span class="sd">    ...     "orientation" : 1,</span>
 <span class="sd">    ... }</span>
@@ -1911,7 +1962,7 @@
         
         <span class="c1"># number of mesh block faces which will be part of the meanplane</span>
         <span class="c1">#  starts from 0</span>
-        <span class="n">nMeanplaneBlocks</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">nMeanplaneBlocks</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"nMeanplaneBlocks"</span><span class="p">]</span>
         
         <span class="k">if</span> <span class="n">tERounded</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
             
@@ -1926,17 +1977,7 @@
               <span class="n">aFOne</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aF</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"_blade"</span><span class="p">],</span>
               <span class="n">aFTwo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aF</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"_meshBlock"</span><span class="p">],</span>
               <span class="n">splitDim</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-              <span class="n">splits</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="p">[</span><span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.70</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.70</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.90</span><span class="p">,</span> <span class="mf">0.98</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.98</span><span class="p">,</span> <span class="mf">1.00</span><span class="p">],</span>
-              <span class="p">],</span>
+              <span class="n">splits</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"splits"</span><span class="p">],</span>
             <span class="p">)</span><span class="o">.</span><span class="n">buildExtract</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">container</span><span class="p">)</span> 
             
 
@@ -1958,7 +1999,7 @@
               <span class="n">label</span> <span class="o">=</span><span class="n">label</span><span class="o">+</span><span class="s2">"_meshBlockCurve_in"</span><span class="p">,</span>
               <span class="n">surf</span> <span class="o">=</span> <span class="n">dtOO</span><span class="o">.</span><span class="n">vec3dSurfaceTwoD</span><span class="o">.</span><span class="n">DownCast</span><span class="p">(</span>
                 <span class="n">dtOO</span><span class="o">.</span><span class="n">vec3dTransVolThreeD</span><span class="o">.</span><span class="n">MustConstDownCast</span><span class="p">(</span>
-                  <span class="bp">self</span><span class="o">.</span><span class="n">aF</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"_meshBlock_3"</span><span class="p">]</span>
+                  <span class="bp">self</span><span class="o">.</span><span class="n">aF</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"_meshBlock_"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">nMeanplaneBlocks</span><span class="p">))]</span>
                 <span class="p">)</span><span class="o">.</span><span class="n">constPtrVec3dTwoD</span><span class="p">(</span> <span class="mi">3</span> <span class="p">)</span>
               <span class="p">),</span>
               <span class="n">thickness</span> <span class="o">=</span> <span class="mf">0.02</span><span class="p">,</span>
@@ -1974,21 +2015,14 @@
               <span class="n">aFOne</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aF</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"_blade"</span><span class="p">],</span>
               <span class="n">aFTwo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aF</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"_meshBlock"</span><span class="p">],</span>
               <span class="n">splitDim</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-              <span class="n">splits</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="p">[</span><span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.70</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.70</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">],</span>
-                <span class="p">[</span><span class="mf">0.90</span><span class="p">,</span> <span class="mf">1.00</span><span class="p">],</span>
-              <span class="p">],</span>
+              <span class="n">splits</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"splits"</span><span class="p">],</span>
               <span class="n">tEMeshBlockThickness</span> <span class="o">=</span> <span class="n">meshBlock_thickness</span><span class="p">,</span>
               <span class="n">meanplaneFromBlocks</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
               <span class="n">meanplaneExtOut</span> <span class="o">=</span> <span class="mf">0.02</span><span class="p">,</span>
-              <span class="n">meanplaneExtIn</span> <span class="o">=</span> <span class="mf">0.03</span><span class="p">,</span>
+              <span class="n">meanplaneExtIn</span> <span class="o">=</span> <span class="mf">0.04</span><span class="p">,</span>
               <span class="n">nMeanplaneBlocks</span> <span class="o">=</span> <span class="n">nMeanplaneBlocks</span>
             <span class="p">)</span><span class="o">.</span><span class="n">buildExtract</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">container</span><span class="p">)</span> 
+         
         <span class="c1">#</span>
         <span class="c1"># Build the two meanplane faces extending from the mesh block edges </span>
         <span class="c1"># to the tangentially offset meanplane curves.</span>
@@ -2251,7 +2285,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">aG</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span>
             <span class="n">gc</span> <span class="o">&lt;&lt;</span> <span class="s2">"xyz_"</span><span class="o">+</span><span class="n">label</span><span class="o">+</span><span class="s2">"_gridChannel"</span>
         <span class="p">)</span>
-                  
+         
         <span class="c1">#</span>
         <span class="c1"># Apply the mesh settings to the grid channel.</span>
         <span class="c1">#</span>
@@ -2267,29 +2301,20 @@
             <span class="n">nMeanplaneBlocks</span> <span class="o">=</span> <span class="n">nMeanplaneBlocks</span><span class="p">,</span>
             <span class="n">blade</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aG</span><span class="p">[</span><span class="s2">"xyz_"</span><span class="o">+</span><span class="n">label</span><span class="o">+</span><span class="s2">"_blade"</span><span class="p">],</span>
             <span class="n">nBoundaryLayers</span> <span class="o">=</span> <span class="mi">15</span><span class="p">,</span>
-            <span class="n">nElementsSpanwise</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
-            <span class="n">nElementsNormal</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span>
+            <span class="n">nElementsSpanwise</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span>
+            <span class="n">nElementsNormal</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
             <span class="n">firstElementSizeHubToShroud</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
             <span class="n">firstElementSizeNormalBlade</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
-            <span class="n">bladeHubElementSize</span> <span class="o">=</span> <span class="n">scaOneD_scaCurve2dOneDPointConstruct</span><span class="p">(</span>
-                <span class="p">[</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.014</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.015</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.50</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.90</span><span class="p">,</span> <span class="mf">0.015</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.014</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span>
-                   <span class="n">dtOO</span><span class="o">.</span><span class="n">dtPoint2</span><span class="p">(</span><span class="mf">1.00</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">),</span>
-                <span class="p">],</span> <span class="mi">1</span>
-            <span class="p">)(),</span>
-            <span class="n">bladeHubElementScale</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">,</span>
+            <span class="n">bladeHubElementSize</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeHubElementSize"</span><span class="p">],</span>
+            <span class="n">bladeShroudElementSize</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeShroudElementSize"</span><span class="p">],</span>
+            <span class="n">bladeHubElementScale</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeShroudElementScale"</span><span class="p">],</span>
+            <span class="n">bladeShroudElementScale</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeShroudElementScale"</span><span class="p">],</span>
+            <span class="c1">#setBladeNE = "hub",</span>
+            <span class="n">setBladeNE</span> <span class="o">=</span> <span class="s2">"shroud"</span><span class="p">,</span>
             <span class="n">charLengthMax</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span>
             <span class="n">charLengthMin</span><span class="o">=</span><span class="mf">0.015</span><span class="p">,</span>
             <span class="n">meshTEBlocks</span> <span class="o">=</span> <span class="ow">not</span><span class="p">(</span><span class="n">tERounded</span><span class="p">),</span>
+            <span class="n">bladeHubShroudDirection</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="p">)</span><span class="o">.</span><span class="n">enableDebug</span><span class="p">()</span><span class="o">.</span><span class="n">buildExtract</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">container</span> <span class="p">)</span></div>
 
          
@@ -2320,7 +2345,7 @@
         <span class="c1">#    charLengthMin=0.1,</span>
         <span class="c1">#    meshTEBlocks = True,</span>
         <span class="c1">#).enableDebug().buildExtract( self.container )</span>
-         
+        
     <span class="c1">#</span>
     <span class="c1"># returns a list with dtPoint2 types and spline orders</span>
     <span class="c1">#  with spanwise cut percentage and blade input parameters</span>
