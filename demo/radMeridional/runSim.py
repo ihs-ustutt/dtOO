@@ -13,6 +13,7 @@ logging.basicConfig(
 
 from pyDtOO import *
 
+import re
 import matplotlib.pyplot as plt
 import numpy as np
 import sys

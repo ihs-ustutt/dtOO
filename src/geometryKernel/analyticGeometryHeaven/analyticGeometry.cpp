@@ -23,6 +23,7 @@ License
 #include <interfaceHeaven/calculationTypeHandling.h>
 #include <interfaceHeaven/staticPropertiesHandler.h>
 #include <limits>
+#include <algorithm>
 #include <logMe/logMe.h>
 #include <progHelper.h>
 
@@ -594,7 +595,7 @@ bool analyticGeometry::inXYZTolerance(dtPoint3 const &p0, dtPoint3 const &p1)
 
 bool analyticGeometry::inXYZTolerance(dtReal const dist, dtReal inc)
 {
-  dtReal xyzResolution = inc * analyticGeometry::XYZTolerance();
+  dtReal xyzResolution = std::max(inc * analyticGeometry::XYZTolerance(), std::numeric_limits<dtReal>::min());
 
   if (dist > xyzResolution)
     return false;
@@ -604,7 +605,21 @@ bool analyticGeometry::inXYZTolerance(dtReal const dist, dtReal inc)
 
 bool analyticGeometry::degenerated(void) const
 {
-  return inXYZTolerance(boundingBoxValue());
+  dtReal increase;
+
+  if (dim() == 1)
+  {
+    increase = 1.0;
+  }
+  else if (dim() == 2)
+  {
+    increase = analyticGeometry::XYZTolerance();
+  }
+  else if (dim() == 3)
+  {
+    increase = analyticGeometry::XYZTolerance() * analyticGeometry::XYZTolerance();
+  }
+  return inXYZTolerance(boundingBoxValue(), increase);
 }
 
 bool analyticGeometry::inUVWTolerance(dtPoint3 const &p0, dtPoint3 const &p1)

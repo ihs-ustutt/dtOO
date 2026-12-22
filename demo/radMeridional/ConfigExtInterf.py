@@ -167,8 +167,8 @@ class ConfigExtInterf():
                 ([0.015, 0.03], np.pi/180 * 107.5),
                 [0.03, 0.175],
                 #[0.10, 0.25],
-                [0.175, 0.45],
-                [0.45, 0.55],
+                ([0.175, 0.45], np.pi/180 * 60),
+                ([0.45, 0.55], np.pi/180 * 120),
                 [0.55, 0.825],
                 ([0.825, 0.97], np.pi/180 * 72.5),
                 ([0.97, 0.985], np.pi/180 * 55),
@@ -195,6 +195,9 @@ class ConfigExtInterf():
             "bladeShroudElementSize" : None,
             "bladeHubElementScale" : 0.3,
             "bladeShroudElementScale" : None,
+
+            "meshBlockThickness" : 0.025,
+            "nElementsNormal" : 8,
         }
         self.configGuideVane["bladeShroudElementSize"] = self.configGuideVane["bladeHubElementSize"]
         self.configGuideVane["bladeShroudElementScale"] = self.configGuideVane["bladeHubElementScale"]
@@ -254,31 +257,33 @@ class ConfigExtInterf():
             "splits" : [
                 ([0.00, 0.015], np.pi/180 * 100),
                 ([0.015, 0.1], np.pi/180 * 90),
-                [0.1, 0.2],
+                [0.1, 0.30],
                 #[0.10, 0.25],
-                [0.2, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.80],
-                ([0.80, 0.90], np.pi/180 * 80),
+                [0.30, 0.40],
+                ([0.40, 0.47], np.pi/180 * 60),
+                ([0.47, 0.53], np.pi/180 * 120),
+                [0.53, 0.60],
+                [0.60, 0.70],
+                ([0.70, 0.90], np.pi/180 * 80),
                 ([0.90, 0.985], np.pi/180 * 70),
                 [0.985, 1.00],
             ],
-            "nMeanplaneBlocks" : 3,
+            "nMeanplaneBlocks" : 4,
             "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
                 [
-                   dtOO.dtPoint2(0.00, 0.002),
-                   dtOO.dtPoint2(0.01, 0.003),
+                   dtOO.dtPoint2(0.00, 0.001),
+                   dtOO.dtPoint2(0.01, 0.004),
                    dtOO.dtPoint2(0.10, 0.008),
-                   #dtOO.dtPoint2(0.10, 0.015),
-                   dtOO.dtPoint2(0.40, 0.015),
+                   dtOO.dtPoint2(0.25, 0.015),
+                   dtOO.dtPoint2(0.40, 0.008),
                    dtOO.dtPoint2(0.45, 0.003),
                    dtOO.dtPoint2(0.50, 0.002),
                    dtOO.dtPoint2(0.55, 0.003),
-                   dtOO.dtPoint2(0.60, 0.015),
-                   #dtOO.dtPoint2(0.90, 0.015),
+                   dtOO.dtPoint2(0.60, 0.008),
+                   dtOO.dtPoint2(0.75, 0.015),
                    dtOO.dtPoint2(0.90, 0.008),
-                   dtOO.dtPoint2(0.99, 0.003),
-                   dtOO.dtPoint2(1.00, 0.002),
+                   dtOO.dtPoint2(0.99, 0.002),
+                   dtOO.dtPoint2(1.00, 0.001),
                 ], 1
             )(),
             "bladeShroudElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
@@ -286,124 +291,25 @@ class ConfigExtInterf():
                    dtOO.dtPoint2(0.00, 0.001),
                    dtOO.dtPoint2(0.01, 0.004),
                    dtOO.dtPoint2(0.10, 0.008),
-                   #dtOO.dtPoint2(0.10, 0.015),
-                   dtOO.dtPoint2(0.40, 0.015),
+                   dtOO.dtPoint2(0.25, 0.015),
+                   dtOO.dtPoint2(0.40, 0.008),
                    dtOO.dtPoint2(0.45, 0.003),
                    dtOO.dtPoint2(0.50, 0.002),
                    dtOO.dtPoint2(0.55, 0.003),
-                   dtOO.dtPoint2(0.60, 0.015),
-                   #dtOO.dtPoint2(0.90, 0.015),
+                   dtOO.dtPoint2(0.60, 0.008),
+                   dtOO.dtPoint2(0.75, 0.015),
                    dtOO.dtPoint2(0.90, 0.008),
                    dtOO.dtPoint2(0.99, 0.002),
                    dtOO.dtPoint2(1.00, 0.001),
                 ], 1
             )(),
-            "bladeHubElementScale" : 0.3,
+            "bladeHubElementScale" : 0.2,
             "bladeShroudElementScale" : 0.2,
-            #"splits" : [
-            #    ([0.00, 0.01], np.pi/180 * 125),
-            #    #([0.01, 0.02], np.pi/180 * 107.5),
-            #    ([0.01, 0.05], np.pi/180 * 100),
-            #    [0.05, 0.35],
-            #    [0.35, 0.45],
-            #    [0.45, 0.55],
-            #    [0.55, 0.65],
-            #    ([0.65, 0.95], np.pi/180 * 80),
-            #    #([0.95, 0.98], np.pi/180 * 72.5),
-            #    ([0.95, 0.99], np.pi/180 * 55),
-            #    [0.99, 1.00],
-            #],
-            #"nMeanplaneBlocks" : 3,
-            #"bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
-            #    [
-            #       dtOO.dtPoint2(0.00, 0.001),
-            #       #dtOO.dtPoint2(0.02, 0.002),
-            #       dtOO.dtPoint2(0.05, 0.008),
-            #       dtOO.dtPoint2(0.10, 0.015),
-            #       dtOO.dtPoint2(0.40, 0.015),
-            #       dtOO.dtPoint2(0.45, 0.003),
-            #       dtOO.dtPoint2(0.50, 0.002),
-            #       dtOO.dtPoint2(0.55, 0.003),
-            #       dtOO.dtPoint2(0.60, 0.015),
-            #       dtOO.dtPoint2(0.90, 0.015),
-            #       dtOO.dtPoint2(0.95, 0.008),
-            #       #dtOO.dtPoint2(0.99, 0.001),
-            #       dtOO.dtPoint2(1.00, 0.001),
-            #    ], 1
-            #)(),
-            #"bladeShroudElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
-            #    [
-            #       dtOO.dtPoint2(0.00, 0.001),
-            #       #dtOO.dtPoint2(0.02, 0.002),
-            #       dtOO.dtPoint2(0.05, 0.008),
-            #       dtOO.dtPoint2(0.10, 0.015),
-            #       dtOO.dtPoint2(0.40, 0.015),
-            #       dtOO.dtPoint2(0.45, 0.003),
-            #       dtOO.dtPoint2(0.50, 0.002),
-            #       dtOO.dtPoint2(0.55, 0.003),
-            #       dtOO.dtPoint2(0.60, 0.015),
-            #       dtOO.dtPoint2(0.90, 0.015),
-            #       dtOO.dtPoint2(0.95, 0.008),
-            #       #dtOO.dtPoint2(0.99, 0.001),
-            #       dtOO.dtPoint2(1.00, 0.001),
-            #    ], 1
-            #)(),
-            #"bladeHubElementScale" : 0.4,
-            #"bladeShroudElementScale" : 0.4,
+
+            "meshBlockThickness" : 0.025,
+            "nElementsNormal" : 8,
         }
-        ## Case: of_ExtInterf_0
-        #self.configRunner = {
-        #    "label" : "ru",
-        #    "regChannel" : 1,
-        #    "nBlades" : 15,
-        #    
-        #    "spanwiseCuts_mp" : [0.00, 0.33,  0.66, 1.00,],
-        #    "alpha_1" : [
-        #             round((np.pi/180.) * 90., 4),
-        #             round((np.pi/180.) * 75., 4),
-        #             round((np.pi/180.) * 52., 4)
-        #         ],
-        #    "alpha_2" : [
-        #             round((np.pi/180.) * 45., 4),
-        #             round((np.pi/180.) * 31., 4),
-        #             round((np.pi/180.) * 32., 4),
-        #             round((np.pi/180.) * 10., 4)
-        #         ],
-        #    "ratioX" : [
-        #             0.65,
-        #             0.70,
-        #             0.35,
-        #             0.22
-        #         ],
-        #    "deltaY" : [
-        #             0.80,
-        #             0.55,
-        #             0.90,
-        #             0.55
-        #         ],
-        #    "offX" : [
-        #             0.125,
-        #             0.125,
-        #             0.0
-        #         ],
-        #    "offY" : [
-        #             0.065,
-        #             0.085,
-        #             0.035
-        #         ],
 
-        #    "spanwiseCuts_td" : [0.00, 1.00,],
-        #    "t_le" : [0.020,0.018],
-        #    "u_le" : [0.00],
-        #    "t_mid" : [0.04,0.03],
-        #    "u_mid" : [0.50],
-        #    "t_te" : [0.01],
-        #    "u_te" : [1.00],
-
-        #    "adjustRadius" : True,
-        #    "orientation" : 1,
-
-        #}
         self.configLayer = {
             "label" : "radMeridionalContour",
             "nSlices" : 15,
@@ -641,7 +547,7 @@ def run(*args, **kwargs):
 
     generate.createMeridional(configM, hubCurves, shroudCurves)
     generate.createBlade(configGV)
-    #generate.createBlade(configRu)
+    generate.createBlade(configRu)
 
     cc = generate.getContainer()
     
@@ -653,15 +559,16 @@ def run(*args, **kwargs):
     #rr.Show( rr.Find( "debug_mpCurveHub", True), "mpCurveHub" )
     #rr.Show( rr.Find( "debug_mpCurveShr", True), "mpCurveShr" )
     #rr.Show( rr.Find( "gv_meanplane", True), "gv_meanplane" )
-    rr.Show( rr.Find( "xyz_gv_blade", True), "xyz_gv_blade" )
-    rr.Show( rr.Find( "xyz_gv_meshBlock_.*", True), "xyz_gv_meshBlock_" )
+    #rr.Show( rr.Find( "xyz_gv_blade", True), "xyz_gv_blade" )
     #rr.Show( rr.Find( "xyz_ru_blade", True), "xyz_ru_blade" )
-    #rr.Show( rr.Find( "xyz_ru_meshBlock_.*", True), "xyz_ru_meshBlock_" )
+    #for i in range(11):
+    #    rr.Show( rr.Find( "xyz_ru_meshBlock_"+str(i), True), "xyz_ru_meshBlock_"+str(i) )
+    #rr.Show( rr.Find( "debug_gridChannelFace_ru_pressure_quad_.*", True), "pressure" )
     
-    #bV = cc.cptr_bV()
+    bV = cc.cptr_bV()
     
-    #bV["gv_mesh"].makeGrid()
-    #bV["ru_mesh"].makeGrid()
+    bV["gv_mesh"].makeGrid()
+    bV["ru_mesh"].makeGrid()
             
     #stateLbl = "test"
     #indiv = "0" 
@@ -710,13 +617,13 @@ if __name__ == "__main__":
     #  "interface.stp"
     #)
     
-    bV["ru_mesh"].makeGrid()
+    #bV["ru_mesh"].makeGrid()
     #bV["gv_mesh"].makeGrid()
     ##bV["meshLayers"].makeGrid()
 
-    stateLbl = "meshBlockTupl"
-    indiv = "0"
+    stateLbl = "meshBlockThickness"
+    indiv = "010"
     
-    #createOFCase(container, stateLbl, indiv, 0.36)
+    createOFCase(container, stateLbl, indiv, 0.36)
 
     # ------------------- EOF ------------------- #
