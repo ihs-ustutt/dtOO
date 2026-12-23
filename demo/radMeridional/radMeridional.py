@@ -1811,8 +1811,7 @@ class radMeridional:
         # Create a surface around the blade surface with a normal distance
         # specified by meshBlock_thickness.
         #
-        #meshBlock_thickness = 0.035
-        meshBlock_thickness = 0.025 
+        meshBlock_thickness = configB["meshBlockThickness"] 
         fRef = dtOO.vec3dMuParserTwoD(
           str(dAdd_dir)+".0*"+str(meshBlock_thickness)+", xx, yy", "xx", "yy"
         )
@@ -2190,7 +2189,7 @@ class radMeridional:
             tERounded = tERounded
         ).enableDebug() 
         self.container = gridChannel.buildExtract(self.container)
-        
+         
         #
         # Return the multiple bounded volume of the grid channel as well
         # as the list with its boundary faces.
@@ -2199,7 +2198,7 @@ class radMeridional:
         self.aG.push_back(
             gc << "xyz_"+label+"_gridChannel"
         )
-         
+        
         #
         # Apply the mesh settings to the grid channel.
         #
@@ -2216,12 +2215,12 @@ class radMeridional:
             blade = self.aG["xyz_"+label+"_blade"],
             nBoundaryLayers = 15,
             nElementsSpanwise = 60,
-            nElementsNormal = 8,
+            nElementsNormal = configB["nElementsNormal"],
             firstElementSizeHubToShroud = 0.001,
             firstElementSizeNormalBlade = 0.001,
             bladeHubElementSize = configB["bladeHubElementSize"],
             bladeShroudElementSize = configB["bladeShroudElementSize"],
-            bladeHubElementScale = configB["bladeShroudElementScale"],
+            bladeHubElementScale = configB["bladeHubElementScale"],
             bladeShroudElementScale = configB["bladeShroudElementScale"],
             #setBladeNE = "hub",
             setBladeNE = "shroud",
