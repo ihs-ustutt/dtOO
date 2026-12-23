@@ -17,13 +17,14 @@ License
 
 #include "analyticGeometry.h"
 
+#include <algorithm>
 #include <attributionHeaven/pointGeometryDist.h>
 #include <boost/assign/list_of.hpp>
+#include <cmath>
 #include <gslMinFloatAttr.h>
 #include <interfaceHeaven/calculationTypeHandling.h>
 #include <interfaceHeaven/staticPropertiesHandler.h>
 #include <limits>
-#include <algorithm>
 #include <logMe/logMe.h>
 #include <progHelper.h>
 
@@ -595,7 +596,9 @@ bool analyticGeometry::inXYZTolerance(dtPoint3 const &p0, dtPoint3 const &p1)
 
 bool analyticGeometry::inXYZTolerance(dtReal const dist, dtReal inc)
 {
-  dtReal xyzResolution = std::max(inc * analyticGeometry::XYZTolerance(), std::numeric_limits<dtReal>::min());
+  dtReal xyzResolution = std::max(
+    inc * analyticGeometry::XYZTolerance(), std::numeric_limits<dtReal>::min()
+  );
 
   if (dist > xyzResolution)
     return false;
@@ -605,21 +608,24 @@ bool analyticGeometry::inXYZTolerance(dtReal const dist, dtReal inc)
 
 bool analyticGeometry::degenerated(void) const
 {
-  dtReal increase;
+  // if the geometry is a curve; the corresponding length is the bounding
+  // box value
+  dtReal bbV = boundingBoxValue();
 
-  if (dim() == 1)
+  // if the geometry is a surface; the corresponding length is the square root
+  // of the area
+  if (dim() == 2)
   {
-    increase = 1.0;
+    bbV = std::sqrt(bbV);
   }
-  else if (dim() == 2)
-  {
-    increase = analyticGeometry::XYZTolerance();
-  }
+  // if the geometry is a volume; the corresponding length is the cubic root of
+  // the volume
   else if (dim() == 3)
   {
-    increase = analyticGeometry::XYZTolerance() * analyticGeometry::XYZTolerance();
+    bbV = std::cbrt(bbV);
   }
-  return inXYZTolerance(boundingBoxValue(), increase);
+  // check the adjusted bounding box value against the configured XYZ tolerance
+  return inXYZTolerance(bbV);
 }
 
 bool analyticGeometry::inUVWTolerance(dtPoint3 const &p0, dtPoint3 const &p1)
