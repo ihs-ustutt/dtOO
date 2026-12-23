@@ -100,7 +100,7 @@
 <div class="viewcode-block" id="radMeridional">
 <a class="viewcode-back" href="../../../../demonstration.html#dtOO.demo.radMeridional.radMeridional.radMeridional">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">radMeridional</span><span class="p">:</span>
-<span class="w">    </span>
+    
 <span class="w">    </span><span class="sd">"""Create geometries and meshes of a radial flow machine.</span>
 <span class="sd">     </span>
 <span class="sd">    Attributes</span>
@@ -1182,7 +1182,7 @@
 <div class="viewcode-block" id="radMeridional.createBlade">
 <a class="viewcode-back" href="../../../../demonstration.html#dtOO.demo.radMeridional.radMeridional.radMeridional.createBlade">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">createBlade</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">configB</span><span class="p">):</span>
-<span class="w">        </span>
+        
 <span class="w">        </span><span class="sd">"""Create geometry of a bladed channel and its mesh topology.</span>
 
 <span class="sd">        This method:</span>
@@ -1897,8 +1897,7 @@
         <span class="c1"># Create a surface around the blade surface with a normal distance</span>
         <span class="c1"># specified by meshBlock_thickness.</span>
         <span class="c1">#</span>
-        <span class="c1">#meshBlock_thickness = 0.035</span>
-        <span class="n">meshBlock_thickness</span> <span class="o">=</span> <span class="mf">0.025</span> 
+        <span class="n">meshBlock_thickness</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"meshBlockThickness"</span><span class="p">]</span> 
         <span class="n">fRef</span> <span class="o">=</span> <span class="n">dtOO</span><span class="o">.</span><span class="n">vec3dMuParserTwoD</span><span class="p">(</span>
           <span class="nb">str</span><span class="p">(</span><span class="n">dAdd_dir</span><span class="p">)</span><span class="o">+</span><span class="s2">".0*"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">meshBlock_thickness</span><span class="p">)</span><span class="o">+</span><span class="s2">", xx, yy"</span><span class="p">,</span> <span class="s2">"xx"</span><span class="p">,</span> <span class="s2">"yy"</span>
         <span class="p">)</span>
@@ -2276,7 +2275,7 @@
             <span class="n">tERounded</span> <span class="o">=</span> <span class="n">tERounded</span>
         <span class="p">)</span><span class="o">.</span><span class="n">enableDebug</span><span class="p">()</span> 
         <span class="bp">self</span><span class="o">.</span><span class="n">container</span> <span class="o">=</span> <span class="n">gridChannel</span><span class="o">.</span><span class="n">buildExtract</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">container</span><span class="p">)</span>
-        
+         
         <span class="c1">#</span>
         <span class="c1"># Return the multiple bounded volume of the grid channel as well</span>
         <span class="c1"># as the list with its boundary faces.</span>
@@ -2285,7 +2284,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">aG</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span>
             <span class="n">gc</span> <span class="o">&lt;&lt;</span> <span class="s2">"xyz_"</span><span class="o">+</span><span class="n">label</span><span class="o">+</span><span class="s2">"_gridChannel"</span>
         <span class="p">)</span>
-         
+        
         <span class="c1">#</span>
         <span class="c1"># Apply the mesh settings to the grid channel.</span>
         <span class="c1">#</span>
@@ -2302,12 +2301,12 @@
             <span class="n">blade</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aG</span><span class="p">[</span><span class="s2">"xyz_"</span><span class="o">+</span><span class="n">label</span><span class="o">+</span><span class="s2">"_blade"</span><span class="p">],</span>
             <span class="n">nBoundaryLayers</span> <span class="o">=</span> <span class="mi">15</span><span class="p">,</span>
             <span class="n">nElementsSpanwise</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span>
-            <span class="n">nElementsNormal</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
+            <span class="n">nElementsNormal</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"nElementsNormal"</span><span class="p">],</span>
             <span class="n">firstElementSizeHubToShroud</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
             <span class="n">firstElementSizeNormalBlade</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
             <span class="n">bladeHubElementSize</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeHubElementSize"</span><span class="p">],</span>
             <span class="n">bladeShroudElementSize</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeShroudElementSize"</span><span class="p">],</span>
-            <span class="n">bladeHubElementScale</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeShroudElementScale"</span><span class="p">],</span>
+            <span class="n">bladeHubElementScale</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeHubElementScale"</span><span class="p">],</span>
             <span class="n">bladeShroudElementScale</span> <span class="o">=</span> <span class="n">configB</span><span class="p">[</span><span class="s2">"bladeShroudElementScale"</span><span class="p">],</span>
             <span class="c1">#setBladeNE = "hub",</span>
             <span class="n">setBladeNE</span> <span class="o">=</span> <span class="s2">"shroud"</span><span class="p">,</span>
