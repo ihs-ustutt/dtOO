@@ -49,20 +49,25 @@ jobs:
             echo "GIT_CIRCLECI_OPTS=${GIT_CIRCLECI_OPTS}"
             echo "_useSha=${_useSha}"
             if [ -z "$_useSha" ]; then
+              PR_NO="${CIRCLE_PULL_REQUEST##*/}"
+              echo "PR_NO=${PR_NO}"
+              echo "CIRCLE_PULL_REQUEST=${CIRCLE_PULL_REQUEST}"
+              echo "CIRCLE_PR_NUMBER=${CIRCLE_PR_NUMBER}"
+              echo "CIRCLE_BRANCH=${CIRCLE_BRANCH}"
+              echo "CIRCLE_SHA1=${CIRCLE_SHA1}"
+              echo "_prFromFork=${_prFromFork}"
+              echo "CIRCLE_PR_REPONAME=${CIRCLE_PR_REPONAME}"
+              echo "CIRCLE_PROJECT_USERNAME=${CIRCLE_PROJECT_USERNAME}"
               docker build \
                 --build-arg "TAG=${GIT_THIRDPARTY_SHA}" \
                 --build-arg "GIT_REV=${GIT_REV}" \
                 --build-arg "CONTAINER=atismer/dtoo-base-<< parameters.oss >>" \
-                --build-arg "PR_NO=${CIRCLE_PR_NUMBER}" \
+                --build-arg "PR_NO=${PR_NO}" \
                 --progress=plain \
                 -t ${DOCKER_USERNAME}/dtoo-<< parameters.oss >>:${GIT_REV} \
                 -t ${DOCKER_USERNAME}/dtoo-<< parameters.oss >>:latest \
                 -t ${DOCKER_USERNAME}/dtoo-<< parameters.oss >>:${GIT_DESC} \
                 -t ${DOCKER_USERNAME}/dtoo-<< parameters.oss >>:${DOCKER_TAG} .
-              echo "PR_NO=${PR_NO}"
-              echo "_prFromFork=${_prFromFork}"
-              echo "CIRCLE_PR_REPONAME=${CIRCLE_PR_REPONAME}"
-              echo "CIRCLE_PROJECT_USERNAME=${CIRCLE_PROJECT_USERNAME}"
               if [ -z "$_prFromFork" ]; then
                 echo "$DOCKER_PASSWORD" \
                   | docker login -u "$DOCKER_USERNAME" --password-stdin
@@ -70,7 +75,7 @@ jobs:
                   --all-tags \
                   ${DOCKER_USERNAME}/dtoo-<< parameters.oss >>
               else
-                echo "Fork‑PR – Skipt Docker-Push"
+                echo "Fork‑PR – Skip Docker-Push"
               fi
             else
               docker buildx imagetools \
